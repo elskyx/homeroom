@@ -6,6 +6,8 @@ assignments, lost & found, clubs, peer help and community events.
 Built solo for **Cosmo Hacks 2026** (High School division) —
 theme: *Tech for Student & Community Life*.
 
+**Live:** <https://elskyx.github.io/homeroom/>
+
 ## The problem
 
 In a typical class, homework deadlines travel through three chat groups, club
@@ -59,8 +61,8 @@ python3 -m http.server 8000
 # then visit http://localhost:8000
 ```
 
-Deploy-ready for GitHub Pages: push this folder to a repo and enable Pages
-on the root of the default branch (`.nojekyll` included).
+Live on GitHub Pages: <https://elskyx.github.io/homeroom/>, served from the
+root of the `main` branch.
 
 ## Tech
 
@@ -71,16 +73,6 @@ One optional library, [Motion](https://motion.dev) (mini build, about 5 KB
 gzipped, loaded from jsDelivr), adds small transitions; the app works the same
 without it. Language and theme can also be forced with URL parameters,
 e.g. `?lang=id&theme=dark`.
-
-## Screenshots
-
-| Desktop, light (EN) | Desktop, dark (ID) |
-| --- | --- |
-| ![Homeroom desktop light](screenshots/desktop-light.png) | ![Homeroom desktop dark](screenshots/desktop-dark.png) |
-
-| Mobile, light (ID) | Mobile, dark (EN) |
-| --- | --- |
-| ![Homeroom mobile light](screenshots/mobile-light.png) | ![Homeroom mobile dark](screenshots/mobile-dark.png) |
 
 ## Disclosure
 

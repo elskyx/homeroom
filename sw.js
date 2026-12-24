@@ -1,12 +1,12 @@
 "use strict";
 /* Homeroom service worker — cache-first app shell so the page opens offline
    after the first visit. Bump CACHE when shipping changed files. */
-const CACHE = "homeroom-v3";
+const CACHE = "homeroom-v4";
 const SHELL = [
   ".",
   "index.html",
-  "style.css?v=3",
-  "app.js?v=3",
+  "style.css?v=4",
+  "app.js?v=4",
   "manifest.webmanifest",
   "icons/icon-192.png",
   "icons/icon-512.png",
@@ -37,8 +37,10 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(request)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((cache) => cache.put("index.html", copy));
+          if (res.ok) { // never let a 404 or server error replace the offline page
+            const copy = res.clone();
+            caches.open(CACHE).then((cache) => cache.put("index.html", copy));
+          }
           return res;
         })
         .catch(() => caches.match("index.html"))
