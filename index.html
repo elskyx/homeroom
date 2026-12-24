@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homeroom — school life, sorted in one place</title>
+<meta name="description" content="Homeroom is a student-built hub for class schedules, assignments, lost & found, clubs and peer help. Built for Cosmo Hacks 2026, High School division.">
+<meta property="og:title" content="Homeroom — school life, sorted in one place">
+<meta property="og:description" content="Schedules, assignments, lost & found, clubs and peer help for students and their community.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#17352b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317352b'/%3E%3Cpath d='M9 23V9h3.4v5.2h7.2V9H23v14h-3.4v-5.6h-7.2V23z' fill='%23f7f1e3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,900&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#app">Skip to the app</a>
+
+<header class="topbar">
+  <a class="brand" href="#top" aria-label="Homeroom home">
+    <span class="brand-mark" aria-hidden="true">H</span>
+    <span>Homeroom</span>
+  </a>
+  <nav class="topnav" aria-label="Main">
+    <a href="#today">Today</a>
+    <a href="#board">Board</a>
+    <a href="#events">Events</a>
+    <a href="#about">About</a>
+  </nav>
+  <a class="btn btn-small" href="#board">Post to the board</a>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="hero-tag">Built by a student, for students</p>
+        <h1>School life,<br>sorted in one<br><em>homeroom.</em></h1>
+        <p class="lede">Assignments live in one chat, club news in another, and the lost umbrella in nobody's memory. Homeroom puts the schedule, the homework, the notice board and peer help on a single page your whole class can actually check.</p>
+        <div class="hero-actions">
+          <a class="btn" href="#today">See today at a glance</a>
+          <a class="btn btn-ghost" href="#board">Browse the board</a>
+        </div>
+        <p class="hero-note">No account. No install. Everything you add stays in your browser.</p>
+      </div>
+
+      <div class="hero-panel" aria-label="Preview of today in Homeroom">
+        <div class="panel-head">
+          <span class="panel-title">Today</span>
+          <span class="panel-date" id="heroDate">—</span>
+        </div>
+        <ol class="mini-schedule" id="heroSchedule"></ol>
+        <div class="panel-foot">
+          <div>
+            <strong id="heroProgressText">0 of 0 assignments done</strong>
+            <div class="progress" role="progressbar" aria-label="Assignments completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="heroProgressBar">
+              <span id="heroProgressFill"></span>
+            </div>
+          </div>
+          <span class="sticker" aria-hidden="true">you've<br>got this</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TODAY / APP -->
+  <section class="section" id="today">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Today, without the group-chat archaeology</h2>
+        <p>Your lessons in order, and every assignment with its deadline. Tick things off as you finish them — Homeroom remembers, even after you close the tab.</p>
+      </div>
+
+      <div class="today-grid" id="app">
+        <article class="card schedule-card">
+          <div class="card-head">
+            <h3>Class schedule</h3>
+            <span class="chip chip-soft" id="nowChip">Sample timetable</span>
+          </div>
+          <ol class="schedule" id="scheduleList"></ol>
+          <p class="card-note">Sample timetable shown. A real class would load its own from one shared link.</p>
+        </article>
+
+        <article class="card assignments-card">
+          <div class="card-head">
+            <h3>Assignments</h3>
+            <span class="chip" id="dueChip">—</span>
+          </div>
+          <ul class="assignments" id="assignmentList"></ul>
+          <p class="empty" id="assignmentsEmpty" hidden>Nothing here. Add your first assignment below.</p>
+          <form class="add-form" id="assignmentForm">
+            <label class="sr-only" for="assignmentTitle">Assignment title</label>
+            <input id="assignmentTitle" type="text" placeholder="e.g. Maths worksheet 4.2" maxlength="80" required>
+            <label class="sr-only" for="assignmentSubject">Subject</label>
+            <select id="assignmentSubject">
+              <option>Maths</option><option>English</option><option>Science</option>
+              <option>History</option><option>Computing</option><option>Art</option><option>Other</option>
+            </select>
+            <label class="sr-only" for="assignmentDue">Due date</label>
+            <input id="assignmentDue" type="date" required>
+            <button class="btn btn-small" type="submit">Add assignment</button>
+          </form>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOARD -->
+  <section class="section section-board" id="board">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>The notice board, minus the lost sticky notes</h2>
+        <p>Lost something? Running a club? Stuck on quadratic equations at 9pm? Post it where classmates will actually see it.</p>
+      </div>
+
+      <div class="board-tools">
+        <div class="filters" role="group" aria-label="Filter board posts">
+          <button type="button" class="filter is-active" data-filter="all">Everything</button>
+          <button type="button" class="filter" data-filter="lost">Lost &amp; found</button>
+          <button type="button" class="filter" data-filter="club">Clubs</button>
+          <button type="button" class="filter" data-filter="help">Peer help</button>
+        </div>
+        <label class="search">
+          <span class="sr-only">Search the board</span>
+          <input type="search" id="boardSearch" placeholder="Search the board…">
+        </label>
+      </div>
+
+      <div class="board-grid" id="boardGrid"></div>
+      <p class="empty" id="boardEmpty" hidden>No posts match that. Try a different filter or search.</p>
+
+      <form class="post-form" id="postForm">
+        <h3>Post to the board</h3>
+        <div class="post-fields">
+          <label>Category
+            <select id="postCategory">
+              <option value="lost">Lost &amp; found</option>
+              <option value="club">Clubs</option>
+              <option value="help">Peer help</option>
+            </select>
+          </label>
+          <label>Headline
+            <input id="postTitle" type="text" maxlength="70" placeholder="e.g. Found: blue water bottle, gym bench" required>
+          </label>
+          <label class="post-body">Details
+            <textarea id="postBody" rows="2" maxlength="240" placeholder="Where, when, and how to reach you. No phone numbers — use your school email or meet in person." required></textarea>
+          </label>
+          <label>Your first name
+            <input id="postName" type="text" maxlength="30" placeholder="e.g. Rizky" required>
+          </label>
+        </div>
+        <button class="btn" type="submit">Pin it to the board</button>
+        <p class="card-note">Posts are saved in this browser only in this demo. Sample posts are labelled.</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- EVENTS -->
+  <section class="section" id="events">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>What's on this week</h2>
+        <p>Club sessions, community clean-ups and study groups. Tap “I'm in” so organisers know how many chairs to set out.</p>
+      </div>
+      <div class="events" id="eventList"></div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="section section-about" id="about">
+    <div class="wrap about-grid">
+      <div>
+        <h2>Why I built this</h2>
+        <p>I'm a grade 11 student in Bintan, Indonesia. In my class, homework deadlines travel through three chat groups, club announcements get buried under stickers, and lost property is announced by shouting down the corridor.</p>
+        <p>Homeroom is my answer: one calm page that a whole class — and the community around the school — can open in five seconds. It runs entirely in the browser, works on a cheap phone, and needs no account, because the students who need it most are the ones with the least data to spare.</p>
+      </div>
+      <ul class="principles">
+        <li><strong>Five-second check.</strong> Today first, everything else one scroll away.</li>
+        <li><strong>No account, no tracking.</strong> Your lists live on your device, not on a server.</li>
+        <li><strong>Community, not just class.</strong> Clubs, clean-ups and peer help sit beside homework.</li>
+        <li><strong>Honest sample data.</strong> Demo posts are labelled “Sample” — nothing here pretends to be real.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-grid">
+    <div>
+      <p class="footer-brand">Homeroom</p>
+      <p>Built solo for Cosmo Hacks 2026 — High School division.<br>Theme: Tech for Student &amp; Community Life.</p>
+    </div>
+    <div>
+      <p><strong>Disclosure</strong></p>
+      <p>AI tools assisted with writing and reviewing code for this project, as permitted by the Cosmo Hacks rules. The idea, design decisions and final build are the author's.</p>
+    </div>
+    <div>
+      <p><strong>Source</strong></p>
+      <p><a href="https://github.com/elskyx" rel="noopener">github.com/elskyx</a><br>Plain HTML, CSS and JavaScript. No build step.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>
