@@ -24,11 +24,25 @@ across places nobody checks twice.
   with category filters, live search, and a posting form.
 - **Events** — club sessions and community activities with one-tap "I'm in"
   RSVPs so organisers know how many chairs to set out.
+- **Deadline alerts** — an in-app banner calls out assignments that are
+  overdue, due today or due tomorrow. Dismiss it for the day; it returns if
+  a new deadline gets close.
+- **English / Bahasa Indonesia** — a segmented EN | ID switch translates the
+  whole UI, including the sample schedule, posts and events. Your own posts
+  stay in the language you wrote them. The choice is remembered.
+- **Light / dark mode** — warm paper by day, deep forest green by night,
+  following your system preference on first visit. The choice is remembered.
+- **Export / import JSON** — download all your assignments, posts and RSVPs
+  as one file, and restore them on another device. Imports are validated;
+  a file that is not a Homeroom export changes nothing.
+- **Installable PWA, works offline** — `manifest.webmanifest` + `sw.js` cache
+  the app shell (and fonts) after the first visit, so Homeroom opens with no
+  connection and can be added to a phone home screen.
 
 ## Design choices
 
 - **No account, no server, no tracking.** The students who need this most have
-  the least data to spare. The whole app is three static files.
+  the least data to spare. The whole app is a handful of static files.
 - **Works on a cheap phone.** Responsive down to small screens, 44px touch
   targets, keyboard accessible, respects `prefers-reduced-motion`.
 - **Honest demo data.** Every sample post, assignment and headcount is
@@ -50,14 +64,21 @@ on the root of the default branch (`.nojekyll` included).
 
 ## Tech
 
-Plain HTML, CSS and JavaScript. Fonts: Fraunces + Public Sans (Google Fonts).
-No frameworks, no dependencies, no build tooling.
+Plain HTML, CSS and JavaScript, plus a web app manifest and a service
+worker for offline use. Fonts: Fraunces + Public Sans (Google Fonts, cached
+by the service worker after first load). No frameworks, no dependencies,
+no build tooling. Language and theme can also be forced with URL parameters,
+e.g. `?lang=id&theme=dark`.
 
 ## Screenshots
 
-| Desktop | Mobile |
+| Desktop, light (EN) | Desktop, dark (ID) |
 | --- | --- |
-| ![Homeroom on desktop](screenshots/desktop.png) | ![Homeroom on mobile](screenshots/mobile.png) |
+| ![Homeroom desktop light](screenshots/desktop-light.png) | ![Homeroom desktop dark](screenshots/desktop-dark.png) |
+
+| Mobile, light (ID) | Mobile, dark (EN) |
+| --- | --- |
+| ![Homeroom mobile light](screenshots/mobile-light.png) | ![Homeroom mobile dark](screenshots/mobile-dark.png) |
 
 ## Disclosure
 
