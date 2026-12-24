@@ -1,6 +1,8 @@
 "use strict";
 /* Homeroom — vanilla JS, localStorage persistence, no tracking.
-   Sample data is labelled "Sample" everywhere it appears. */
+   Sample data is labelled "Sample"/"Contoh" everywhere it appears.
+   Languages: English + Bahasa Indonesia. Theme: light + dark.
+   Installable PWA; the service worker caches the app shell for offline use. */
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -13,16 +15,162 @@ const store = {
     catch { return fallback; }
   },
   set(key, value) { try { localStorage.setItem("homeroom:" + key, JSON.stringify(value)); } catch {} },
+  getRaw(key) { try { return localStorage.getItem("homeroom:" + key); } catch { return null; } },
+  setRaw(key, value) { try { localStorage.setItem("homeroom:" + key, value); } catch {} },
 };
+
+/* ---------- i18n ---------- */
+const STRINGS = {
+  en: {
+    skip: "Skip to the app", navToday: "Today", navBoard: "Board", navEvents: "Events", navAbout: "About",
+    postToBoard: "Post to the board",
+    heroTag: "Built by a student, for students",
+    heroTitle: "School life,<br>sorted in one<br><em>homeroom.</em>",
+    lede: "Assignments live in one chat, club news in another, and the lost umbrella in nobody's memory. Homeroom puts the schedule, the homework, the notice board and peer help on a single page your whole class can actually check.",
+    seeToday: "See today at a glance", browseBoard: "Browse the board",
+    heroNote: "No account. Works offline. Everything you add stays in your browser.",
+    sticker: "you've<br>got this",
+    todayTitle: "Today, without the group-chat archaeology",
+    todaySub: "Your lessons in order, and every assignment with its deadline. Tick things off as you finish them — Homeroom remembers, even after you close the tab.",
+    scheduleTitle: "Class schedule",
+    scheduleNote: "Sample timetable shown. A real class would load its own from one shared link.",
+    sampleTimetable: "Sample timetable", schoolOut: "School's out — sample timetable", now: "now",
+    assignmentsTitle: "Assignments", assignmentsEmpty: "Nothing here. Add your first assignment below.",
+    assignmentTitleLabel: "Assignment title", subjectLabel: "Subject", dueDateLabel: "Due date",
+    assignmentPlaceholder: "e.g. Maths worksheet 4.2", addAssignment: "Add assignment",
+    yourData: "Your data", exportJson: "Export JSON", importJson: "Import JSON",
+    boardTitle: "The notice board, minus the lost sticky notes",
+    boardSub: "Lost something? Running a club? Stuck on quadratic equations at 9pm? Post it where classmates will actually see it.",
+    filterAll: "Everything", catLost: "Lost & found", catClub: "Clubs", catHelp: "Peer help",
+    searchBoard: "Search the board", searchPlaceholder: "Search the board…",
+    boardEmpty: "No posts match that. Try a different filter or search.",
+    categoryLabel: "Category", headlineLabel: "Headline", detailsLabel: "Details", firstNameLabel: "Your first name",
+    headlinePlaceholder: "e.g. Found: blue water bottle, gym bench",
+    detailsPlaceholder: "Where, when, and how to reach you. No phone numbers — use your school email or meet in person.",
+    namePlaceholder: "e.g. Rizky", pinIt: "Pin it to the board",
+    postNote: "Posts are saved in this browser only in this demo. Sample posts are labelled.",
+    eventsTitle: "What's on this week",
+    eventsSub: "Club sessions, community clean-ups and study groups. Tap “I'm in” so organisers know how many chairs to set out.",
+    aboutTitle: "Why I built this",
+    aboutP1: "I'm a grade 11 student in Bintan, Indonesia. In my class, homework deadlines travel through three chat groups, club announcements get buried under stickers, and lost property is announced by shouting down the corridor.",
+    aboutP2: "Homeroom is my answer: one calm page that a whole class — and the community around the school — can open in five seconds. It runs entirely in the browser, works on a cheap phone, and needs no account, because the students who need it most are the ones with the least data to spare.",
+    principle1: "<strong>Five-second check.</strong> Today first, everything else one scroll away.",
+    principle2: "<strong>No account, no tracking.</strong> Your lists live on your device, not on a server.",
+    principle3: "<strong>Community, not just class.</strong> Clubs, clean-ups and peer help sit beside homework.",
+    principle4: "<strong>Honest sample data.</strong> Demo posts are labelled “Sample” — nothing here pretends to be real.",
+    footerBuilt: "Built solo for Cosmo Hacks 2026 — High School division.<br>Theme: Tech for Student &amp; Community Life.",
+    disclosureTitle: "Disclosure",
+    disclosureBody: "AI tools assisted with writing and reviewing code for this project, as permitted by the Cosmo Hacks rules. The idea, design decisions and final build are the author's.",
+    sourceTitle: "Source", sourceBody: "Plain HTML, CSS and JavaScript. No build step.",
+    sample: "Sample", samplePost: "Sample post", justNow: "Just now",
+    allClear: "All clear", stillToDo: (n) => `${n} still to do`,
+    progress: (done, total) => `${done} of ${total} assignment${total === 1 ? "" : "s"} done`,
+    dueOn: (d) => `Due ${d}`, overdue: (d) => `Overdue — was due ${d}`,
+    dueToday: "Due today", dueTomorrow: "Due tomorrow", dueInDays: (d, n) => `Due ${d} · in ${n} days`,
+    markDone: (t) => `Mark “${t}” as done`, markNotDone: (t) => `Mark “${t}” as not done`,
+    deleteAssignment: (t) => `Delete “${t}”`,
+    toastDone: "Done. One less thing on your mind.", toastUndone: "Back on the list.",
+    toastDeleted: "Assignment deleted.", toastAdded: "Assignment added. Future you says thanks.",
+    toastPinned: "Pinned to the board.", toastIn: "You're in. See you there.", toastOut: "Removed — maybe next time.",
+    going: (n) => `${n} going`, imIn: "I'm in", youreIn: "You're in ✓",
+    alertTitle: "Deadline check", alertDismiss: "Dismiss for today",
+    alertOverdue: (t, d) => `“${t}” is overdue (was due ${d}).`,
+    alertToday: (t) => `“${t}” is due today.`,
+    alertTomorrow: (t) => `“${t}” is due tomorrow.`,
+    toastExported: "Exported. Keep that file somewhere safe.",
+    importConfirm: "Importing replaces your current assignments, posts and RSVPs on this device. Continue?",
+    toastImported: "Imported. Your data is back.",
+    toastImportBad: "That file is not a Homeroom export. Nothing was changed.",
+    themeToDark: "Switch to dark mode", themeToLight: "Switch to light mode",
+    locale: "en-GB",
+  },
+  id: {
+    skip: "Lompat ke aplikasi", navToday: "Hari ini", navBoard: "Papan", navEvents: "Acara", navAbout: "Tentang",
+    postToBoard: "Posting ke papan",
+    heroTag: "Dibuat oleh siswa, untuk siswa",
+    heroTitle: "Kehidupan sekolah,<br>rapi dalam satu<br><em>homeroom.</em>",
+    lede: "Tugas ada di satu grup chat, info ekskul di grup lain, dan payung yang hilang tidak diingat siapa pun. Homeroom menaruh jadwal, PR, papan pengumuman, dan bantuan teman dalam satu halaman yang benar-benar bisa dicek sekelas.",
+    seeToday: "Lihat hari ini sekilas", browseBoard: "Lihat papan pengumuman",
+    heroNote: "Tanpa akun. Bisa offline. Semua yang kamu tambahkan tersimpan di browser-mu.",
+    sticker: "kamu<br>pasti bisa",
+    todayTitle: "Hari ini, tanpa menggali grup chat",
+    todaySub: "Pelajaranmu berurutan, dan setiap tugas dengan tenggatnya. Centang yang sudah selesai — Homeroom mengingatnya, bahkan setelah tab ditutup.",
+    scheduleTitle: "Jadwal pelajaran",
+    scheduleNote: "Jadwal contoh ditampilkan. Kelas sungguhan akan memuat jadwalnya sendiri dari satu tautan bersama.",
+    sampleTimetable: "Jadwal contoh", schoolOut: "Sekolah selesai — jadwal contoh", now: "sekarang",
+    assignmentsTitle: "Tugas", assignmentsEmpty: "Kosong. Tambahkan tugas pertamamu di bawah.",
+    assignmentTitleLabel: "Judul tugas", subjectLabel: "Mata pelajaran", dueDateLabel: "Tanggal tenggat",
+    assignmentPlaceholder: "cth. LKS Matematika 4.2", addAssignment: "Tambah tugas",
+    yourData: "Datamu", exportJson: "Ekspor JSON", importJson: "Impor JSON",
+    boardTitle: "Papan pengumuman, tanpa catatan tempel yang hilang",
+    boardSub: "Kehilangan sesuatu? Mengelola ekskul? Mentok di persamaan kuadrat jam 9 malam? Posting di tempat yang benar-benar dilihat teman sekelas.",
+    filterAll: "Semua", catLost: "Barang hilang & temuan", catClub: "Ekskul", catHelp: "Bantuan teman",
+    searchBoard: "Cari di papan", searchPlaceholder: "Cari di papan…",
+    boardEmpty: "Tidak ada postingan yang cocok. Coba filter atau kata kunci lain.",
+    categoryLabel: "Kategori", headlineLabel: "Judul", detailsLabel: "Detail", firstNameLabel: "Nama depanmu",
+    headlinePlaceholder: "cth. Ditemukan: botol minum biru, bangku gym",
+    detailsPlaceholder: "Di mana, kapan, dan cara menghubungimu. Tanpa nomor HP — pakai email sekolah atau bertemu langsung.",
+    namePlaceholder: "cth. Rizky", pinIt: "Tempel ke papan",
+    postNote: "Postingan hanya tersimpan di browser ini dalam demo ini. Postingan contoh diberi label.",
+    eventsTitle: "Acara minggu ini",
+    eventsSub: "Sesi ekskul, bersih-bersih komunitas, dan kelompok belajar. Ketuk “Aku ikut” supaya panitia tahu berapa kursi yang disiapkan.",
+    aboutTitle: "Kenapa aku membuat ini",
+    aboutP1: "Aku siswa kelas 11 di Bintan, Indonesia. Di kelasku, tenggat PR berpindah lewat tiga grup chat, pengumuman ekskul tenggelam di bawah stiker, dan barang hilang diumumkan dengan berteriak di koridor.",
+    aboutP2: "Homeroom adalah jawabanku: satu halaman tenang yang bisa dibuka sekelas — dan komunitas di sekitar sekolah — dalam lima detik. Berjalan sepenuhnya di browser, lancar di HP murah, dan tanpa akun, karena siswa yang paling membutuhkannya adalah yang kuotanya paling terbatas.",
+    principle1: "<strong>Cek lima detik.</strong> Hari ini dulu, sisanya tinggal scroll.",
+    principle2: "<strong>Tanpa akun, tanpa pelacakan.</strong> Daftarmu tinggal di perangkatmu, bukan di server.",
+    principle3: "<strong>Komunitas, bukan cuma kelas.</strong> Ekskul, bersih-bersih, dan bantuan teman berdampingan dengan PR.",
+    principle4: "<strong>Data contoh yang jujur.</strong> Postingan demo diberi label “Contoh” — tidak ada yang berpura-pura nyata.",
+    footerBuilt: "Dibuat sendiri untuk Cosmo Hacks 2026 — divisi SMA.<br>Tema: Tech for Student &amp; Community Life.",
+    disclosureTitle: "Keterbukaan",
+    disclosureBody: "Alat AI membantu menulis dan meninjau kode proyek ini, sebagaimana diizinkan aturan Cosmo Hacks. Ide, keputusan desain, dan hasil akhir adalah milik penulis.",
+    sourceTitle: "Sumber", sourceBody: "HTML, CSS, dan JavaScript murni. Tanpa build step.",
+    sample: "Contoh", samplePost: "Postingan contoh", justNow: "Baru saja",
+    allClear: "Semua beres", stillToDo: (n) => `${n} belum selesai`,
+    progress: (done, total) => `${done} dari ${total} tugas selesai`,
+    dueOn: (d) => `Tenggat ${d}`, overdue: (d) => `Terlambat — tenggatnya ${d}`,
+    dueToday: "Tenggat hari ini", dueTomorrow: "Tenggat besok", dueInDays: (d, n) => `Tenggat ${d} · ${n} hari lagi`,
+    markDone: (t) => `Tandai “${t}” selesai`, markNotDone: (t) => `Tandai “${t}” belum selesai`,
+    deleteAssignment: (t) => `Hapus “${t}”`,
+    toastDone: "Selesai. Satu beban berkurang.", toastUndone: "Kembali ke daftar.",
+    toastDeleted: "Tugas dihapus.", toastAdded: "Tugas ditambahkan. Dirimu di masa depan berterima kasih.",
+    toastPinned: "Ditempel ke papan.", toastIn: "Kamu ikut. Sampai jumpa di sana.", toastOut: "Dibatalkan — mungkin lain kali.",
+    going: (n) => `${n} ikut`, imIn: "Aku ikut", youreIn: "Kamu ikut ✓",
+    alertTitle: "Cek tenggat", alertDismiss: "Tutup untuk hari ini",
+    alertOverdue: (t, d) => `“${t}” sudah terlambat (tenggatnya ${d}).`,
+    alertToday: (t) => `“${t}” tenggatnya hari ini.`,
+    alertTomorrow: (t) => `“${t}” tenggatnya besok.`,
+    toastExported: "Sudah diekspor. Simpan file itu baik-baik.",
+    importConfirm: "Impor akan mengganti tugas, postingan, dan RSVP saat ini di perangkat ini. Lanjut?",
+    toastImported: "Sudah diimpor. Datamu kembali.",
+    toastImportBad: "File itu bukan ekspor Homeroom. Tidak ada yang diubah.",
+    themeToDark: "Ganti ke mode gelap", themeToLight: "Ganti ke mode terang",
+    locale: "id-ID",
+  },
+};
+
+const SUBJECTS = {
+  Maths: { en: "Maths", id: "Matematika" }, English: { en: "English", id: "Bahasa Inggris" },
+  Science: { en: "Science", id: "IPA" }, History: { en: "History", id: "Sejarah" },
+  Computing: { en: "Computing", id: "Informatika" }, Art: { en: "Art", id: "Seni" },
+  Other: { en: "Other", id: "Lainnya" },
+};
+
+let lang = document.documentElement.lang === "id" ? "id" : "en";
+const t = (key, ...args) => {
+  const v = STRINGS[lang][key] ?? STRINGS.en[key] ?? key;
+  return typeof v === "function" ? v(...args) : v;
+};
+const subjectName = (s) => (SUBJECTS[s] ? SUBJECTS[s][lang] : s);
 
 /* ---------- sample data (labelled in the UI) ---------- */
 const SCHEDULE = [
-  { time: "07:30", subject: "Homeroom & announcements", teacher: "Ms. Sari", room: "Room 11B" },
-  { time: "08:00", subject: "Mathematics", teacher: "Mr. Andi", room: "Room 11B" },
-  { time: "09:30", subject: "English", teacher: "Ms. Dewi", room: "Room 11B" },
-  { time: "11:00", subject: "Computing", teacher: "Mr. Bimo", room: "Lab 2" },
-  { time: "13:00", subject: "Science", teacher: "Ms. Rina", room: "Lab 1" },
-  { time: "14:30", subject: "Art & design", teacher: "Ms. Maya", room: "Studio" },
+  { time: "07:30", subject: { en: "Homeroom & announcements", id: "Wali kelas & pengumuman" }, teacher: { en: "Ms. Sari", id: "Bu Sari" }, room: { en: "Room 11B", id: "Ruang 11B" } },
+  { time: "08:00", subject: { en: "Mathematics", id: "Matematika" }, teacher: { en: "Mr. Andi", id: "Pak Andi" }, room: { en: "Room 11B", id: "Ruang 11B" } },
+  { time: "09:30", subject: { en: "English", id: "Bahasa Inggris" }, teacher: { en: "Ms. Dewi", id: "Bu Dewi" }, room: { en: "Room 11B", id: "Ruang 11B" } },
+  { time: "11:00", subject: { en: "Computing", id: "Informatika" }, teacher: { en: "Mr. Bimo", id: "Pak Bimo" }, room: { en: "Lab 2", id: "Lab 2" } },
+  { time: "13:00", subject: { en: "Science", id: "IPA" }, teacher: { en: "Ms. Rina", id: "Bu Rina" }, room: { en: "Lab 1", id: "Lab 1" } },
+  { time: "14:30", subject: { en: "Art & design", id: "Seni & desain" }, teacher: { en: "Ms. Maya", id: "Bu Maya" }, room: { en: "Studio", id: "Studio" } },
 ];
 
 const inDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
@@ -32,35 +180,49 @@ const SAMPLE_ASSIGNMENTS = [
   { id: "s2", title: "English essay draft: my neighbourhood", subject: "English", due: inDays(3), done: false, sample: true },
   { id: "s3", title: "Science lab report — plant growth", subject: "Science", due: inDays(5), done: true, sample: true },
 ];
+const SAMPLE_TITLES_ID = {
+  s1: "LKS Matematika 4.2 — persamaan kuadrat",
+  s2: "Draf esai Bahasa Inggris: lingkunganku",
+  s3: "Laporan lab IPA — pertumbuhan tanaman",
+};
+const assignmentTitle = (a) => (a.sample && lang === "id" && SAMPLE_TITLES_ID[a.id]) ? SAMPLE_TITLES_ID[a.id] : a.title;
 
 const SAMPLE_POSTS = [
   { id: "p1", cat: "lost", title: "Found: blue water bottle by the gym bench",
     body: "Left after PE on Tuesday. It's with the school office — describe the sticker on it to claim it.",
-    name: "Sample post", when: "Sample" },
+    name: "Sample post", when: "Sample", sample: true },
   { id: "p2", cat: "club", title: "Robotics club is recruiting two new members",
     body: "We meet Thursdays after school in Lab 2. No experience needed, we teach soldering and basic Python. Grade 10–11 welcome.",
-    name: "Sample post", when: "Sample" },
+    name: "Sample post", when: "Sample", sample: true },
   { id: "p3", cat: "help", title: "Stuck on quadratic equations? Study group Friday",
     body: "A few of us are working through worksheet 4.2 together in the library, Friday 15:30. Bring your questions, leave with answers.",
-    name: "Sample post", when: "Sample" },
+    name: "Sample post", when: "Sample", sample: true },
   { id: "p4", cat: "lost", title: "Lost: black umbrella, canteen table near the window",
     body: "Probably taken by mistake on a rainy afternoon — it happens. If you have it, please drop it at the office, no questions asked.",
-    name: "Sample post", when: "Sample" },
+    name: "Sample post", when: "Sample", sample: true },
   { id: "p5", cat: "club", title: "Beach clean-up crew — Saturday morning",
     body: "Our environment club is cleaning the shore near the harbour, 07:00–09:00. Gloves and bags provided. Community members welcome too.",
-    name: "Sample post", when: "Sample" },
+    name: "Sample post", when: "Sample", sample: true },
   { id: "p6", cat: "help", title: "Need a proofreader for your English essay?",
     body: "I'm happy to swap: I'll read yours if you read mine. We can meet in the library or share drafts through school email.",
-    name: "Sample post", when: "Sample" },
+    name: "Sample post", when: "Sample", sample: true },
 ];
+const SAMPLE_POSTS_ID = {
+  p1: { title: "Ditemukan: botol minum biru di bangku gym", body: "Tertinggal setelah olahraga hari Selasa. Ada di kantor sekolah — sebutkan stikernya untuk mengambilnya." },
+  p2: { title: "Ekskul robotik membuka dua anggota baru", body: "Kami bertemu Kamis sepulang sekolah di Lab 2. Tanpa pengalaman, kami ajarkan menyolder dan Python dasar. Kelas 10–11 boleh ikut." },
+  p3: { title: "Mentok di persamaan kuadrat? Kelompok belajar Jumat", body: "Beberapa dari kami mengerjakan LKS 4.2 bersama di perpustakaan, Jumat 15:30. Bawa pertanyaanmu, pulang dengan jawaban." },
+  p4: { title: "Hilang: payung hitam, meja kantin dekat jendela", body: "Mungkin terbawa tanpa sengaja di sore hujan — wajar. Kalau ada padamu, titipkan ke kantor saja, tanpa ditanya-tanya." },
+  p5: { title: "Tim bersih-bersih pantai — Sabtu pagi", body: "Ekskul lingkungan kami membersihkan pantai dekat pelabuhan, 07:00–09:00. Sarung tangan dan kantong disediakan. Warga sekitar juga boleh ikut." },
+  p6: { title: "Butuh proofreader untuk esai Bahasa Inggrismu?", body: "Aku senang bertukar: kubaca punyamu kalau kamu baca punyaku. Kita bisa bertemu di perpustakaan atau berbagi draf lewat email sekolah." },
+};
 
 const EVENTS = [
-  { id: "e1", when: "Thursday · 15:30", title: "Robotics club session",
-    body: "Line-follower robots this week. Lab 2, bring your notebook.", base: 12 },
-  { id: "e2", when: "Friday · 15:30", title: "Maths study group",
-    body: "Quadratic equations, worksheet 4.2, library corner table.", base: 7 },
-  { id: "e3", when: "Saturday · 07:00", title: "Community beach clean-up",
-    body: "Shore near the harbour. Gloves, bags and drinking water provided.", base: 23 },
+  { id: "e1", when: { en: "Thursday · 15:30", id: "Kamis · 15:30" }, title: { en: "Robotics club session", id: "Sesi ekskul robotik" },
+    body: { en: "Line-follower robots this week. Lab 2, bring your notebook.", id: "Robot line-follower minggu ini. Lab 2, bawa buku catatanmu." }, base: 12 },
+  { id: "e2", when: { en: "Friday · 15:30", id: "Jumat · 15:30" }, title: { en: "Maths study group", id: "Kelompok belajar Matematika" },
+    body: { en: "Quadratic equations, worksheet 4.2, library corner table.", id: "Persamaan kuadrat, LKS 4.2, meja pojok perpustakaan." }, base: 7 },
+  { id: "e3", when: { en: "Saturday · 07:00", id: "Sabtu · 07:00" }, title: { en: "Community beach clean-up", id: "Bersih-bersih pantai komunitas" },
+    body: { en: "Shore near the harbour. Gloves, bags and drinking water provided.", id: "Pantai dekat pelabuhan. Sarung tangan, kantong, dan air minum disediakan." }, base: 23 },
 ];
 
 /* ---------- state ---------- */
@@ -72,18 +234,59 @@ let activeFilter = "all";
 /* ---------- toast ---------- */
 let toastTimer;
 function toast(msg) {
-  const t = $("#toast");
-  t.textContent = msg;
-  t.classList.add("show");
+  const el = $("#toast");
+  el.textContent = msg;
+  el.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
 }
+
+/* ---------- theme ---------- */
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  store.setRaw("theme", theme);
+  const btn = $("#themeToggle");
+  btn.setAttribute("aria-pressed", String(theme === "dark"));
+  btn.setAttribute("aria-label", theme === "dark" ? t("themeToLight") : t("themeToDark"));
+  $("#themeColor").setAttribute("content", theme === "dark" ? "#10231c" : "#f7f1e3");
+}
+$("#themeToggle").addEventListener("click", () => {
+  applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+});
+
+/* ---------- language ---------- */
+function applyLang(next) {
+  lang = next === "id" ? "id" : "en";
+  document.documentElement.lang = lang;
+  store.setRaw("lang", lang);
+  document.title = lang === "id"
+    ? "Homeroom — kehidupan sekolah, rapi dalam satu tempat"
+    : "Homeroom — school life, sorted in one place";
+  $$("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  $$("[data-i18n-html]").forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml); });
+  $("#assignmentTitle").placeholder = t("assignmentPlaceholder");
+  $("#boardSearch").placeholder = t("searchPlaceholder");
+  $("#postTitle").placeholder = t("headlinePlaceholder");
+  $("#postBody").placeholder = t("detailsPlaceholder");
+  $("#postName").placeholder = t("namePlaceholder");
+  $$("#assignmentSubject option").forEach((o) => { o.textContent = subjectName(o.value); });
+  $$("#postCategory option").forEach((o) => {
+    o.textContent = t(o.value === "lost" ? "catLost" : o.value === "club" ? "catClub" : "catHelp");
+  });
+  const sw = $("#langSwitch");
+  sw.dataset.active = lang;
+  $$("#langSwitch button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+  applyTheme(document.documentElement.dataset.theme || "light");
+  renderAll();
+}
+$$("#langSwitch button").forEach((b) =>
+  b.addEventListener("click", () => applyLang(b.dataset.lang)));
 
 /* ---------- schedule ---------- */
 function renderSchedule() {
   const now = new Date();
   const mins = now.getHours() * 60 + now.getMinutes();
-  const toMins = (t) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+  const toMins = (s) => { const [h, m] = s.split(":").map(Number); return h * 60 + m; };
   let nowIdx = -1;
   SCHEDULE.forEach((s, i) => { if (mins >= toMins(s.time)) nowIdx = i; });
   const schoolOver = mins > toMins(SCHEDULE[SCHEDULE.length - 1].time) + 60;
@@ -91,30 +294,63 @@ function renderSchedule() {
   $("#scheduleList").innerHTML = SCHEDULE.map((s, i) => `
     <li class="${i === nowIdx && !schoolOver ? "is-now" : i < nowIdx || schoolOver ? "is-past" : ""}">
       <time>${s.time}</time>
-      <span><span class="subject">${esc(s.subject)}</span>
-      <span class="teacher">${esc(s.teacher)}</span></span>
-      <span class="room">${esc(s.room)}</span>
+      <span><span class="subject">${esc(s.subject[lang])}${i === nowIdx && !schoolOver ? ` <span class="now-tag">· ${esc(t("now"))}</span>` : ""}</span>
+      <span class="teacher">${esc(s.teacher[lang])}</span></span>
+      <span class="room">${esc(s.room[lang])}</span>
     </li>`).join("");
 
   $("#heroSchedule").innerHTML = SCHEDULE.slice(0, 4).map((s) => `
-    <li><time>${s.time}</time><span>${esc(s.subject)}</span><span class="room">${esc(s.room)}</span></li>`).join("");
+    <li><time>${s.time}</time><span>${esc(s.subject[lang])}</span><span class="room">${esc(s.room[lang])}</span></li>`).join("");
 
-  $("#heroDate").textContent = now.toLocaleDateString("en-GB",
+  $("#heroDate").textContent = now.toLocaleDateString(t("locale"),
     { weekday: "long", day: "numeric", month: "long" });
-  $("#nowChip").textContent = schoolOver ? "School's out — sample timetable" : "Sample timetable";
+  $("#nowChip").textContent = schoolOver ? t("schoolOut") : t("sampleTimetable");
 }
 
-/* ---------- assignments ---------- */
-function dueLabel(due, done) {
+/* ---------- assignments + deadline alerts ---------- */
+function daysUntil(due) {
   const today = new Date(); today.setHours(0, 0, 0, 0);
-  const d = new Date(due + "T00:00:00");
-  const diff = Math.round((d - today) / 86400000);
-  const nice = d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
-  if (done) return `Due ${nice}`;
-  if (diff < 0) return `<span class="overdue">Overdue — was due ${nice}</span>`;
-  if (diff === 0) return `<span class="soon">Due today</span>`;
-  if (diff === 1) return `<span class="soon">Due tomorrow</span>`;
-  return `Due ${nice} · in ${diff} days`;
+  return Math.round((new Date(due + "T00:00:00") - today) / 86400000);
+}
+function niceDate(due) {
+  return new Date(due + "T00:00:00").toLocaleDateString(t("locale"),
+    { weekday: "short", day: "numeric", month: "short" });
+}
+function dueLabel(a) {
+  const diff = daysUntil(a.due), nice = niceDate(a.due);
+  if (a.done) return esc(t("dueOn", nice));
+  if (diff < 0) return `<span class="overdue">${esc(t("overdue", nice))}</span>`;
+  if (diff === 0) return `<span class="soon">${esc(t("dueToday"))}</span>`;
+  if (diff === 1) return `<span class="soon">${esc(t("dueTomorrow"))}</span>`;
+  return esc(t("dueInDays", nice, diff));
+}
+
+function renderDeadlineAlerts() {
+  const box = $("#deadlineAlerts");
+  const urgent = assignments
+    .filter((a) => !a.done && daysUntil(a.due) <= 1)
+    .sort((a, b) => a.due.localeCompare(b.due));
+  const todayKey = inDays(0);
+  const dismissed = store.get("alertsDismissed", null);
+  const signature = todayKey + ":" + urgent.map((a) => a.id + "@" + a.due).join(",");
+  if (!urgent.length || dismissed === signature) { box.hidden = true; box.innerHTML = ""; return; }
+  box.hidden = false;
+  box.innerHTML = `
+    <div class="alert-head">
+      <strong>${esc(t("alertTitle"))}</strong>
+      <button type="button" class="alert-dismiss" id="alertDismiss">${esc(t("alertDismiss"))}</button>
+    </div>
+    <ul>${urgent.map((a) => {
+      const diff = daysUntil(a.due);
+      const msg = diff < 0 ? t("alertOverdue", assignmentTitle(a), niceDate(a.due))
+        : diff === 0 ? t("alertToday", assignmentTitle(a))
+        : t("alertTomorrow", assignmentTitle(a));
+      return `<li class="${diff < 0 ? "is-overdue" : ""}">${esc(msg)}</li>`;
+    }).join("")}</ul>`;
+  $("#alertDismiss").addEventListener("click", () => {
+    store.set("alertsDismissed", signature);
+    renderDeadlineAlerts();
+  });
 }
 
 function renderAssignments() {
@@ -123,25 +359,25 @@ function renderAssignments() {
   $("#assignmentList").innerHTML = sorted.map((a) => `
     <li class="${a.done ? "is-done" : ""}">
       <input type="checkbox" data-toggle="${a.id}" ${a.done ? "checked" : ""}
-        aria-label="Mark “${esc(a.title)}” as ${a.done ? "not done" : "done"}">
+        aria-label="${esc(a.done ? t("markNotDone", assignmentTitle(a)) : t("markDone", assignmentTitle(a)))}">
       <div class="assignment-main">
-        <span class="assignment-title">${esc(a.title)}</span>
-        <div class="assignment-meta">${esc(a.subject)} · ${dueLabel(a.due, a.done)}${a.sample ? ' · <span class="sample-tag">Sample</span>' : ""}</div>
+        <span class="assignment-title">${esc(assignmentTitle(a))}</span>
+        <div class="assignment-meta">${esc(subjectName(a.subject))} · ${dueLabel(a)}${a.sample ? ` · <span class="sample-tag">${esc(t("sample"))}</span>` : ""}</div>
       </div>
       <button type="button" class="delete-btn" data-delete="${a.id}"
-        aria-label="Delete “${esc(a.title)}”">×</button>
+        aria-label="${esc(t("deleteAssignment", assignmentTitle(a)))}">×</button>
     </li>`).join("");
   $("#assignmentsEmpty").hidden = assignments.length > 0;
 
   const done = assignments.filter((a) => a.done).length;
   const open = assignments.length - done;
-  $("#dueChip").textContent = open === 0 ? "All clear" : `${open} still to do`;
-  $("#heroProgressText").textContent =
-    `${done} of ${assignments.length} assignment${assignments.length === 1 ? "" : "s"} done`;
+  $("#dueChip").textContent = open === 0 ? t("allClear") : t("stillToDo", open);
+  $("#heroProgressText").textContent = t("progress", done, assignments.length);
   const pct = assignments.length ? Math.round((done / assignments.length) * 100) : 0;
   $("#heroProgressFill").style.width = pct + "%";
   $("#heroProgressBar").setAttribute("aria-valuenow", pct);
   store.set("assignments", assignments);
+  renderDeadlineAlerts();
 }
 
 $("#assignmentList").addEventListener("change", (e) => {
@@ -149,13 +385,13 @@ $("#assignmentList").addEventListener("change", (e) => {
   if (!id) return;
   const a = assignments.find((x) => x.id === id);
   if (a) { a.done = e.target.checked; renderAssignments();
-    toast(a.done ? "Done. One less thing on your mind." : "Back on the list."); }
+    toast(a.done ? t("toastDone") : t("toastUndone")); }
 });
 $("#assignmentList").addEventListener("click", (e) => {
   const id = e.target.dataset.delete;
   if (!id) return;
   assignments = assignments.filter((x) => x.id !== id);
-  renderAssignments(); toast("Assignment deleted.");
+  renderAssignments(); toast(t("toastDeleted"));
 });
 $("#assignmentForm").addEventListener("submit", (e) => {
   e.preventDefault();
@@ -168,24 +404,76 @@ $("#assignmentForm").addEventListener("submit", (e) => {
   });
   e.target.reset();
   renderAssignments();
-  toast("Assignment added. Future you says thanks.");
+  toast(t("toastAdded"));
+});
+
+/* ---------- export / import ---------- */
+$("#exportBtn").addEventListener("click", () => {
+  const data = {
+    app: "homeroom", version: 1, exportedAt: new Date().toISOString(),
+    lang, theme: document.documentElement.dataset.theme,
+    assignments, posts, rsvps,
+  };
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `homeroom-export-${inDays(0)}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast(t("toastExported"));
+});
+
+const isStr = (v, max = 500) => typeof v === "string" && v.length <= max;
+function validImport(d) {
+  if (!d || d.app !== "homeroom" || !Array.isArray(d.assignments) || !Array.isArray(d.posts)) return false;
+  const okAssignment = (a) => a && isStr(a.id, 64) && isStr(a.title, 200) && isStr(a.subject, 64) &&
+    /^\d{4}-\d{2}-\d{2}$/.test(a.due || "") && typeof a.done === "boolean";
+  const okPost = (p) => p && isStr(p.id, 64) && ["lost", "club", "help"].includes(p.cat) &&
+    isStr(p.title, 200) && isStr(p.body, 1000) && isStr(p.name, 100);
+  return d.assignments.every(okAssignment) && d.posts.every(okPost) &&
+    (d.rsvps === undefined || (d.rsvps && typeof d.rsvps === "object" && !Array.isArray(d.rsvps)));
+}
+$("#importFile").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  let data;
+  try { data = JSON.parse(await file.text()); } catch { data = null; }
+  if (!validImport(data)) { toast(t("toastImportBad")); return; }
+  if (!confirm(t("importConfirm"))) return;
+  assignments = data.assignments;
+  posts = data.posts;
+  rsvps = data.rsvps || {};
+  store.set("posts", posts); store.set("rsvps", rsvps);
+  if (data.theme === "dark" || data.theme === "light") applyTheme(data.theme);
+  if (data.lang === "id" || data.lang === "en") applyLang(data.lang); else renderAll();
+  toast(t("toastImported"));
 });
 
 /* ---------- board ---------- */
-const CAT_LABEL = { lost: "Lost & found", club: "Clubs", help: "Peer help" };
-
+const CAT_KEY = { lost: "catLost", club: "catClub", help: "catHelp" };
+const isSamplePost = (p) => p.sample || (SAMPLE_POSTS_ID[p.id] && p.name === "Sample post");
+function postText(p) {
+  if (isSamplePost(p) && lang === "id" && SAMPLE_POSTS_ID[p.id]) return SAMPLE_POSTS_ID[p.id];
+  return { title: p.title, body: p.body };
+}
 function renderBoard() {
   const q = $("#boardSearch").value.trim().toLowerCase();
-  const visible = posts.filter((p) =>
-    (activeFilter === "all" || p.cat === activeFilter) &&
-    (!q || (p.title + " " + p.body).toLowerCase().includes(q)));
-  $("#boardGrid").innerHTML = visible.map((p) => `
+  const visible = posts.filter((p) => {
+    const txt = postText(p);
+    return (activeFilter === "all" || p.cat === activeFilter) &&
+      (!q || (txt.title + " " + txt.body + " " + p.title + " " + p.body).toLowerCase().includes(q));
+  });
+  $("#boardGrid").innerHTML = visible.map((p) => {
+    const txt = postText(p);
+    return `
     <article class="post">
-      <span class="post-cat cat-${p.cat}">${CAT_LABEL[p.cat]}</span>
-      <h3>${esc(p.title)}</h3>
-      <p>${esc(p.body)}</p>
-      <div class="post-meta"><span>${esc(p.name)}</span><span>${esc(p.when)}</span></div>
-    </article>`).join("");
+      <span class="post-cat cat-${p.cat}">${esc(t(CAT_KEY[p.cat]))}</span>
+      <h3>${esc(txt.title)}</h3>
+      <p>${esc(txt.body)}</p>
+      <div class="post-meta"><span>${esc(isSamplePost(p) ? t("samplePost") : p.name)}</span><span>${esc(isSamplePost(p) ? t("sample") : p.when === "Just now" ? t("justNow") : p.when)}</span></div>
+    </article>`;
+  }).join("");
   $("#boardEmpty").hidden = visible.length > 0;
   store.set("posts", posts);
 }
@@ -211,7 +499,7 @@ $("#postForm").addEventListener("submit", (e) => {
   activeFilter = "all";
   $$(".filter").forEach((b) => b.classList.toggle("is-active", b.dataset.filter === "all"));
   renderBoard();
-  toast("Pinned to the board.");
+  toast(t("toastPinned"));
   $("#boardGrid").scrollIntoView({ behavior: "smooth", block: "start" });
 });
 
@@ -221,13 +509,13 @@ function renderEvents() {
     const joined = !!rsvps[ev.id];
     return `
     <article class="event">
-      <p class="event-when">${esc(ev.when)}</p>
-      <h3>${esc(ev.title)}</h3>
-      <p>${esc(ev.body)}</p>
+      <p class="event-when">${esc(ev.when[lang])}</p>
+      <h3>${esc(ev.title[lang])}</h3>
+      <p>${esc(ev.body[lang])}</p>
       <div class="event-foot">
-        <span class="event-count">${ev.base + (joined ? 1 : 0)} going <span class="sample-tag">(sample)</span></span>
+        <span class="event-count">${esc(t("going", ev.base + (joined ? 1 : 0)))} <span class="sample-tag">(${esc(t("sample").toLowerCase())})</span></span>
         <button type="button" class="rsvp" data-rsvp="${ev.id}" aria-pressed="${joined}">
-          ${joined ? "You're in ✓" : "I'm in"}</button>
+          ${esc(joined ? t("youreIn") : t("imIn"))}</button>
       </div>
     </article>`;
   }).join("");
@@ -238,13 +526,24 @@ $("#eventList").addEventListener("click", (e) => {
   if (!id) return;
   rsvps[id] = !rsvps[id];
   renderEvents();
-  toast(rsvps[id] ? "You're in. See you there." : "Removed — maybe next time.");
+  toast(rsvps[id] ? t("toastIn") : t("toastOut"));
 });
 
 /* ---------- init ---------- */
+function renderAll() {
+  renderSchedule();
+  renderAssignments();
+  renderBoard();
+  renderEvents();
+}
 $("#assignmentDue").min = inDays(0);
-renderSchedule();
-renderAssignments();
-renderBoard();
-renderEvents();
-setInterval(renderSchedule, 60000);
+applyTheme(document.documentElement.dataset.theme || "light");
+applyLang(lang);
+setInterval(() => { renderSchedule(); renderDeadlineAlerts(); }, 60000);
+
+/* PWA: register the offline shell (https or localhost only). */
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  });
+}
