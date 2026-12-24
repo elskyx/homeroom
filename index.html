@@ -2,7 +2,7 @@
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Homeroom — school life, sorted in one place</title>
 <meta name="description" content="Homeroom is a student-built hub for class schedules, assignments, lost & found, clubs and peer help. Built for Cosmo Hacks 2026, High School division.">
 <meta property="og:title" content="Homeroom — school life, sorted in one place">
@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,900&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <a class="skip" href="#app" data-i18n="skip">Skip to the app</a>
@@ -57,7 +57,7 @@
       <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5 5l1.8 1.8M17.2 17.2 19 19M19 5l-1.8 1.8M6.8 17.2 5 19"/></svg>
       <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg>
     </button>
-    <a class="btn btn-small topbar-cta" href="#board" data-i18n="postToBoard">Post to the board</a>
+    <a class="btn btn-small topbar-cta" href="#postForm" data-i18n="postToBoard">Post to the board</a>
   </div>
 </header>
 
@@ -66,7 +66,6 @@
   <section class="hero">
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <p class="hero-tag" data-i18n="heroTag">Built by a student, for students</p>
         <h1 data-i18n-html="heroTitle">School life,<br>sorted in one<br><em>homeroom.</em></h1>
         <p class="lede" data-i18n="lede">Assignments live in one chat, club news in another, and the lost umbrella in nobody's memory. Homeroom puts the schedule, the homework, the notice board and peer help on a single page your whole class can actually check.</p>
         <div class="hero-actions">
@@ -78,7 +77,7 @@
 
       <div class="hero-panel" aria-label="Preview of today in Homeroom">
         <div class="panel-head">
-          <span class="panel-title" data-i18n="navToday">Today</span>
+          <span class="panel-title" id="panelTitle">Today</span>
           <span class="panel-date" id="heroDate">—</span>
         </div>
         <ol class="mini-schedule" id="heroSchedule"></ol>
@@ -125,13 +124,15 @@
           <form class="add-form" id="assignmentForm">
             <label class="sr-only" for="assignmentTitle" data-i18n="assignmentTitleLabel">Assignment title</label>
             <input id="assignmentTitle" type="text" placeholder="e.g. Maths worksheet 4.2" maxlength="80" required>
-            <label class="sr-only" for="assignmentSubject" data-i18n="subjectLabel">Subject</label>
-            <select id="assignmentSubject">
-              <option value="Maths">Maths</option><option value="English">English</option><option value="Science">Science</option>
-              <option value="History">History</option><option value="Computing">Computing</option><option value="Art">Art</option><option value="Other">Other</option>
-            </select>
-            <label class="sr-only" for="assignmentDue" data-i18n="dueDateLabel">Due date</label>
-            <input id="assignmentDue" type="date" required>
+            <label class="field"><span data-i18n="subjectLabel">Subject</span>
+              <select id="assignmentSubject">
+                <option value="Maths">Maths</option><option value="English">English</option><option value="Science">Science</option>
+                <option value="History">History</option><option value="Computing">Computing</option><option value="Art">Art</option><option value="Other">Other</option>
+              </select>
+            </label>
+            <label class="field"><span data-i18n="dueDateLabel">Due date</span>
+              <input id="assignmentDue" type="date" required>
+            </label>
             <button class="btn btn-small" type="submit"><span data-i18n="addAssignment">Add assignment</span></button>
           </form>
           <div class="data-tools">
@@ -155,10 +156,10 @@
 
       <div class="board-tools">
         <div class="filters" role="group" aria-label="Filter board posts">
-          <button type="button" class="filter is-active" data-filter="all" data-i18n="filterAll">Everything</button>
-          <button type="button" class="filter" data-filter="lost" data-i18n="catLost">Lost &amp; found</button>
-          <button type="button" class="filter" data-filter="club" data-i18n="catClub">Clubs</button>
-          <button type="button" class="filter" data-filter="help" data-i18n="catHelp">Peer help</button>
+          <button type="button" class="filter is-active" data-filter="all" aria-pressed="true" data-i18n="filterAll">Everything</button>
+          <button type="button" class="filter" data-filter="lost" aria-pressed="false" data-i18n="catLost">Lost &amp; found</button>
+          <button type="button" class="filter" data-filter="club" aria-pressed="false" data-i18n="catClub">Clubs</button>
+          <button type="button" class="filter" data-filter="help" aria-pressed="false" data-i18n="catHelp">Peer help</button>
         </div>
         <label class="search">
           <span class="sr-only" data-i18n="searchBoard">Search the board</span>
@@ -167,7 +168,10 @@
       </div>
 
       <div class="board-grid" id="boardGrid"></div>
-      <p class="empty" id="boardEmpty" hidden data-i18n="boardEmpty">No posts match that. Try a different filter or search.</p>
+      <div class="empty" id="boardEmpty" hidden>
+        <p data-i18n="boardEmpty">No posts match that. Try a different filter or search.</p>
+        <button type="button" class="filter" id="boardReset" data-i18n="showAll">Show all posts</button>
+      </div>
 
       <form class="post-form" id="postForm">
         <h3 data-i18n="postToBoard">Post to the board</h3>
@@ -182,11 +186,11 @@
           <label><span data-i18n="headlineLabel">Headline</span>
             <input id="postTitle" type="text" maxlength="70" placeholder="e.g. Found: blue water bottle, gym bench" required>
           </label>
-          <label class="post-body"><span data-i18n="detailsLabel">Details</span>
-            <textarea id="postBody" rows="2" maxlength="240" placeholder="Where, when, and how to reach you. No phone numbers — use your school email or meet in person." required></textarea>
-          </label>
           <label><span data-i18n="firstNameLabel">Your first name</span>
             <input id="postName" type="text" maxlength="30" placeholder="e.g. Rizky" required>
+          </label>
+          <label class="post-body"><span data-i18n="detailsLabel">Details</span>
+            <textarea id="postBody" rows="2" maxlength="240" placeholder="Where, when, and how to reach you. No phone numbers — use your school email or meet in person." required></textarea>
           </label>
         </div>
         <button class="btn" type="submit"><span data-i18n="pinIt">Pin it to the board</span></button>
@@ -241,7 +245,18 @@
   </div>
 </footer>
 
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="app.js"></script>
+<nav class="tabbar" aria-label="Sections">
+  <a href="#today"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span data-i18n="navToday">Today</span></a>
+  <a href="#board"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3zM12 14v7"/></svg><span data-i18n="navBoard">Board</span></a>
+  <a href="#events"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.5c2 .8 3.2 2.700 3.500 5.500"/></svg><span data-i18n="navEvents">Events</span></a>
+  <a href="#about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg><span data-i18n="navAbout">About</span></a>
+</nav>
+
+<div class="toast" id="toast">
+  <span id="toastMsg" role="status" aria-live="polite"></span>
+  <button type="button" id="toastAction" data-i18n="undo" hidden>Undo</button>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/framer-motion@15.0.3/dist/dom-mini.js" integrity="sha384-QYORScMaa5B8cp75rpfROWGf8FsKiT9blvguLYw8ql65OYPIsMOBPiGngGij/7ma" crossorigin="anonymous" async></script>
+<script src="app.js?v=3" defer></script>
 </body>
 </html>

@@ -1,12 +1,12 @@
 "use strict";
 /* Homeroom service worker — cache-first app shell so the page opens offline
    after the first visit. Bump CACHE when shipping changed files. */
-const CACHE = "homeroom-v2";
+const CACHE = "homeroom-v3";
 const SHELL = [
   ".",
   "index.html",
-  "style.css",
-  "app.js",
+  "style.css?v=3",
+  "app.js?v=3",
   "manifest.webmanifest",
   "icons/icon-192.png",
   "icons/icon-512.png",
@@ -15,7 +15,7 @@ const SHELL = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting())
+    caches.open(CACHE).then((cache) => cache.addAll(SHELL.map((url) => new Request(url, { cache: "reload" })))).then(() => self.skipWaiting())
   );
 });
 

@@ -66,8 +66,10 @@ on the root of the default branch (`.nojekyll` included).
 
 Plain HTML, CSS and JavaScript, plus a web app manifest and a service
 worker for offline use. Fonts: Fraunces + Public Sans (Google Fonts, cached
-by the service worker after first load). No frameworks, no dependencies,
-no build tooling. Language and theme can also be forced with URL parameters,
+by the service worker after first load). No frameworks and no build tooling.
+One optional library, [Motion](https://motion.dev) (mini build, about 5 KB
+gzipped, loaded from jsDelivr), adds small transitions; the app works the same
+without it. Language and theme can also be forced with URL parameters,
 e.g. `?lang=id&theme=dark`.
 
 ## Screenshots

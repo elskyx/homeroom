@@ -24,7 +24,6 @@ const STRINGS = {
   en: {
     skip: "Skip to the app", navToday: "Today", navBoard: "Board", navEvents: "Events", navAbout: "About",
     postToBoard: "Post to the board",
-    heroTag: "Built by a student, for students",
     heroTitle: "School life,<br>sorted in one<br><em>homeroom.</em>",
     lede: "Assignments live in one chat, club news in another, and the lost umbrella in nobody's memory. Homeroom puts the schedule, the homework, the notice board and peer help on a single page your whole class can actually check.",
     seeToday: "See today at a glance", browseBoard: "Browse the board",
@@ -34,7 +33,8 @@ const STRINGS = {
     todaySub: "Your lessons in order, and every assignment with its deadline. Tick things off as you finish them — Homeroom remembers, even after you close the tab.",
     scheduleTitle: "Class schedule",
     scheduleNote: "Sample timetable shown. A real class would load its own from one shared link.",
-    sampleTimetable: "Sample timetable", schoolOut: "School's out — sample timetable", now: "now",
+    sampleTimetable: "Sample timetable", schoolOut: "Sample · school's out", now: "now", next: "next", schoolOutTitle: "School's out",
+    undo: "Undo", showAll: "Show all posts", blankField: "Type something here first.", today: "Today", yesterday: "Yesterday",
     assignmentsTitle: "Assignments", assignmentsEmpty: "Nothing here. Add your first assignment below.",
     assignmentTitleLabel: "Assignment title", subjectLabel: "Subject", dueDateLabel: "Due date",
     assignmentPlaceholder: "e.g. Maths worksheet 4.2", addAssignment: "Add assignment",
@@ -72,7 +72,7 @@ const STRINGS = {
     toastDone: "Done. One less thing on your mind.", toastUndone: "Back on the list.",
     toastDeleted: "Assignment deleted.", toastAdded: "Assignment added. Future you says thanks.",
     toastPinned: "Pinned to the board.", toastIn: "You're in. See you there.", toastOut: "Removed — maybe next time.",
-    going: (n) => `${n} going`, imIn: "I'm in", youreIn: "You're in ✓",
+    going: (n) => `${n} going`, imIn: "I'm in", youreIn: "You're in",
     alertTitle: "Deadline check", alertDismiss: "Dismiss for today",
     alertOverdue: (t, d) => `“${t}” is overdue (was due ${d}).`,
     alertToday: (t) => `“${t}” is due today.`,
@@ -87,7 +87,6 @@ const STRINGS = {
   id: {
     skip: "Lompat ke aplikasi", navToday: "Hari ini", navBoard: "Papan", navEvents: "Acara", navAbout: "Tentang",
     postToBoard: "Posting ke papan",
-    heroTag: "Dibuat oleh siswa, untuk siswa",
     heroTitle: "Kehidupan sekolah,<br>rapi dalam satu<br><em>homeroom.</em>",
     lede: "Tugas ada di satu grup chat, info ekskul di grup lain, dan payung yang hilang tidak diingat siapa pun. Homeroom menaruh jadwal, PR, papan pengumuman, dan bantuan teman dalam satu halaman yang benar-benar bisa dicek sekelas.",
     seeToday: "Lihat hari ini sekilas", browseBoard: "Lihat papan pengumuman",
@@ -97,7 +96,8 @@ const STRINGS = {
     todaySub: "Pelajaranmu berurutan, dan setiap tugas dengan tenggatnya. Centang yang sudah selesai — Homeroom mengingatnya, bahkan setelah tab ditutup.",
     scheduleTitle: "Jadwal pelajaran",
     scheduleNote: "Jadwal contoh ditampilkan. Kelas sungguhan akan memuat jadwalnya sendiri dari satu tautan bersama.",
-    sampleTimetable: "Jadwal contoh", schoolOut: "Sekolah selesai — jadwal contoh", now: "sekarang",
+    sampleTimetable: "Jadwal contoh", schoolOut: "Contoh · sekolah selesai", now: "sekarang", next: "berikutnya", schoolOutTitle: "Sekolah selesai",
+    undo: "Urungkan", showAll: "Tampilkan semua", blankField: "Isi dulu bagian ini.", today: "Hari ini", yesterday: "Kemarin",
     assignmentsTitle: "Tugas", assignmentsEmpty: "Kosong. Tambahkan tugas pertamamu di bawah.",
     assignmentTitleLabel: "Judul tugas", subjectLabel: "Mata pelajaran", dueDateLabel: "Tanggal tenggat",
     assignmentPlaceholder: "cth. LKS Matematika 4.2", addAssignment: "Tambah tugas",
@@ -135,7 +135,7 @@ const STRINGS = {
     toastDone: "Selesai. Satu beban berkurang.", toastUndone: "Kembali ke daftar.",
     toastDeleted: "Tugas dihapus.", toastAdded: "Tugas ditambahkan. Dirimu di masa depan berterima kasih.",
     toastPinned: "Ditempel ke papan.", toastIn: "Kamu ikut. Sampai jumpa di sana.", toastOut: "Dibatalkan — mungkin lain kali.",
-    going: (n) => `${n} ikut`, imIn: "Aku ikut", youreIn: "Kamu ikut ✓",
+    going: (n) => `${n} ikut`, imIn: "Aku ikut", youreIn: "Kamu ikut",
     alertTitle: "Cek tenggat", alertDismiss: "Tutup untuk hari ini",
     alertOverdue: (t, d) => `“${t}” sudah terlambat (tenggatnya ${d}).`,
     alertToday: (t) => `“${t}” tenggatnya hari ini.`,
@@ -173,7 +173,9 @@ const SCHEDULE = [
   { time: "14:30", subject: { en: "Art & design", id: "Seni & desain" }, teacher: { en: "Ms. Maya", id: "Bu Maya" }, room: { en: "Studio", id: "Studio" } },
 ];
 
-const inDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+// Local calendar date. toISOString() is UTC and gives yesterday before 07:00 in UTC+7.
+const isoDay = (d) => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
+const inDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return isoDay(d); };
 
 const SAMPLE_ASSIGNMENTS = [
   { id: "s1", title: "Maths worksheet 4.2 — quadratic equations", subject: "Maths", due: inDays(1), done: false, sample: true },
@@ -231,15 +233,79 @@ let posts = store.get("posts", SAMPLE_POSTS);
 let rsvps = store.get("rsvps", {});
 let activeFilter = "all";
 
+// Saved sample items keep moving with the calendar, so a returning visitor never sees stale demo deadlines.
+assignments.forEach((a) => {
+  const sample = a.sample && SAMPLE_ASSIGNMENTS.find((x) => x.id === a.id);
+  if (sample) a.due = sample.due;
+});
+
 /* ---------- toast ---------- */
 let toastTimer;
-function toast(msg) {
-  const el = $("#toast");
-  el.textContent = msg;
-  el.classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+let toastUndo = null;
+let toastReturn = null;
+function hideToast() {
+  const t = $("#toast");
+  // Never pull the Undo button away from someone who is on it.
+  if (t.matches(":hover") || t.contains(document.activeElement)) { toastTimer = setTimeout(hideToast, 2000); return; }
+  t.classList.remove("show");
+  toastUndo = null;
 }
+function toast(msg, undo) {
+  $("#toastMsg").textContent = msg;
+  toastUndo = undo || null;
+  $("#toastAction").hidden = !undo;
+  $("#toast").classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, undo ? 7000 : 3200);
+}
+$("#toastAction").addEventListener("click", () => {
+  const undo = toastUndo;
+  toastUndo = null;
+  $("#toast").classList.remove("show");
+  if (undo) undo();
+});
+
+/* ---------- motion (optional: the app works the same without the library) ---------- */
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+function move(el, keyframes, duration = 0.35) {
+  if (!el || !window.Motion || reducedMotion.matches) return;
+  window.Motion.animate(el, keyframes, { duration, ease: [0.22, 1, 0.36, 1] })
+    .then(() => { el.style.transform = ""; el.style.opacity = ""; }); // hand control back to CSS hover states
+}
+const enter = { opacity: [0, 1], transform: ["translateY(-12px)", "translateY(0px)"] };
+
+/* Sliding highlight behind the active item (pattern from CuiCui's animated tabs). */
+function placePill(group, activeSelector) {
+  let pill = group.querySelector(":scope > .pill");
+  if (!pill) {
+    pill = document.createElement("span");
+    pill.className = "pill";
+    pill.setAttribute("aria-hidden", "true");
+    group.prepend(pill);
+    group.classList.add("has-pill");
+  }
+  const item = group.querySelector(activeSelector);
+  if (!item || !item.offsetWidth) { pill.classList.remove("on", "slides"); return; }
+  pill.style.width = item.offsetWidth + "px";
+  pill.style.height = item.offsetHeight + "px";
+  pill.style.transform = `translate(${item.offsetLeft}px, ${item.offsetTop}px)`;
+  if (pill.classList.contains("on")) pill.classList.add("slides"); // never slide in from the corner
+  pill.classList.add("on");
+}
+function placePills() {
+  placePill($(".filters"), ".is-active");
+  placePill($(".tabbar"), "[aria-current]");
+}
+
+/* Reject values made only of spaces, using the browser's own validation bubble. */
+function filled(...fields) {
+  return fields.every((f) => {
+    f.setCustomValidity(f.value.trim() ? "" : t("blankField"));
+    if (!f.validity.valid) { f.reportValidity(); return false; }
+    return true;
+  });
+}
+document.addEventListener("input", (e) => e.target.setCustomValidity && e.target.setCustomValidity(""));
 
 /* ---------- theme ---------- */
 function applyTheme(theme) {
@@ -278,6 +344,7 @@ function applyLang(next) {
   $$("#langSwitch button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
   applyTheme(document.documentElement.dataset.theme || "light");
   renderAll();
+  placePills(); // labels changed width
 }
 $$("#langSwitch button").forEach((b) =>
   b.addEventListener("click", () => applyLang(b.dataset.lang)));
@@ -290,17 +357,25 @@ function renderSchedule() {
   let nowIdx = -1;
   SCHEDULE.forEach((s, i) => { if (mins >= toMins(s.time)) nowIdx = i; });
   const schoolOver = mins > toMins(SCHEDULE[SCHEDULE.length - 1].time) + 60;
+  const live = schoolOver ? -1 : nowIdx;
 
   $("#scheduleList").innerHTML = SCHEDULE.map((s, i) => `
-    <li class="${i === nowIdx && !schoolOver ? "is-now" : i < nowIdx || schoolOver ? "is-past" : ""}">
+    <li class="${i === live ? "is-now" : !schoolOver && i < nowIdx ? "is-past" : ""}">
       <time>${s.time}</time>
-      <span><span class="subject">${esc(s.subject[lang])}${i === nowIdx && !schoolOver ? ` <span class="now-tag">· ${esc(t("now"))}</span>` : ""}</span>
+      <span><span class="subject">${esc(s.subject[lang])}${i === live ? ` <span class="now-tag">· ${esc(t("now"))}</span>` : ""}</span>
       <span class="teacher">${esc(s.teacher[lang])}</span></span>
       <span class="room">${esc(s.room[lang])}</span>
     </li>`).join("");
 
-  $("#heroSchedule").innerHTML = SCHEDULE.slice(0, 4).map((s) => `
-    <li><time>${s.time}</time><span>${esc(s.subject[lang])}</span><span class="room">${esc(s.room[lang])}</span></li>`).join("");
+  // The hero shows four lessons starting from the current one.
+  const from = Math.max(0, Math.min(live, SCHEDULE.length - 4));
+  const next = schoolOver ? -1 : nowIdx + 1;
+  $("#heroSchedule").innerHTML = SCHEDULE.slice(from, from + 4).map((s, j) => {
+    const i = from + j;
+    const tag = i === live ? t("now") : i === next ? t("next") : "";
+    return `<li class="${i === live ? "is-now" : ""}"><time>${s.time}</time><span>${esc(s.subject[lang])}${tag ? `<span class="tag">${esc(tag)}</span>` : ""}</span><span class="room">${esc(s.room[lang])}</span></li>`;
+  }).join("");
+  $("#panelTitle").textContent = schoolOver ? t("schoolOutTitle") : t("navToday");
 
   $("#heroDate").textContent = now.toLocaleDateString(t("locale"),
     { weekday: "long", day: "numeric", month: "long" });
@@ -334,8 +409,7 @@ function renderDeadlineAlerts() {
   const dismissed = store.get("alertsDismissed", null);
   const signature = todayKey + ":" + urgent.map((a) => a.id + "@" + a.due).join(",");
   if (!urgent.length || dismissed === signature) { box.hidden = true; box.innerHTML = ""; return; }
-  box.hidden = false;
-  box.innerHTML = `
+  const html = `
     <div class="alert-head">
       <strong>${esc(t("alertTitle"))}</strong>
       <button type="button" class="alert-dismiss" id="alertDismiss">${esc(t("alertDismiss"))}</button>
@@ -347,9 +421,14 @@ function renderDeadlineAlerts() {
         : t("alertTomorrow", assignmentTitle(a));
       return `<li class="${diff < 0 ? "is-overdue" : ""}">${esc(msg)}</li>`;
     }).join("")}</ul>`;
+  if (!box.hidden && box.dataset.html === html) return;
+  box.dataset.html = html;
+  box.hidden = false;
+  box.innerHTML = html;
   $("#alertDismiss").addEventListener("click", () => {
     store.set("alertsDismissed", signature);
     renderDeadlineAlerts();
+    $("#assignmentTitle").focus({ preventScroll: true });
   });
 }
 
@@ -357,15 +436,15 @@ function renderAssignments() {
   const sorted = [...assignments].sort((a, b) =>
     (a.done - b.done) || a.due.localeCompare(b.due));
   $("#assignmentList").innerHTML = sorted.map((a) => `
-    <li class="${a.done ? "is-done" : ""}">
-      <input type="checkbox" data-toggle="${a.id}" ${a.done ? "checked" : ""}
-        aria-label="${esc(a.done ? t("markNotDone", assignmentTitle(a)) : t("markDone", assignmentTitle(a)))}">
+    <li class="${a.done ? "is-done" : ""}" data-id="${esc(a.id)}">
+      <label class="check"><input type="checkbox" data-toggle="${esc(a.id)}" ${a.done ? "checked" : ""}
+        aria-label="${esc(a.done ? t("markNotDone", assignmentTitle(a)) : t("markDone", assignmentTitle(a)))}"></label>
       <div class="assignment-main">
         <span class="assignment-title">${esc(assignmentTitle(a))}</span>
         <div class="assignment-meta">${esc(subjectName(a.subject))} · ${dueLabel(a)}${a.sample ? ` · <span class="sample-tag">${esc(t("sample"))}</span>` : ""}</div>
       </div>
-      <button type="button" class="delete-btn" data-delete="${a.id}"
-        aria-label="${esc(t("deleteAssignment", assignmentTitle(a)))}">×</button>
+      <button type="button" class="delete-btn" data-delete="${esc(a.id)}"
+        aria-label="${esc(t("deleteAssignment", assignmentTitle(a)))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </li>`).join("");
   $("#assignmentsEmpty").hidden = assignments.length > 0;
 
@@ -380,21 +459,52 @@ function renderAssignments() {
   renderDeadlineAlerts();
 }
 
+// Re-render, then let rows that changed place glide there (FLIP).
+function reorderAssignments() {
+  const rows = () => $$("#assignmentList li");
+  const before = new Map(rows().map((li) => [li.dataset.id, li.getBoundingClientRect().top]));
+  renderAssignments();
+  rows().forEach((li) => {
+    const old = before.get(li.dataset.id);
+    if (old === undefined) return move(li, enter);
+    const delta = old - li.getBoundingClientRect().top;
+    if (delta) move(li, { transform: [`translateY(${delta}px)`, "translateY(0px)"] });
+  });
+}
+
 $("#assignmentList").addEventListener("change", (e) => {
   const id = e.target.dataset.toggle;
-  if (!id) return;
-  const a = assignments.find((x) => x.id === id);
-  if (a) { a.done = e.target.checked; renderAssignments();
-    toast(a.done ? t("toastDone") : t("toastUndone")); }
+  const a = id && assignments.find((x) => x.id === id);
+  if (!a) return;
+  a.done = e.target.checked;
+  reorderAssignments();
+  $(`[data-toggle="${CSS.escape(id)}"]`).focus({ preventScroll: true });
+  toast(a.done ? t("toastDone") : t("toastUndone"));
 });
 $("#assignmentList").addEventListener("click", (e) => {
   const id = e.target.dataset.delete;
-  if (!id) return;
-  assignments = assignments.filter((x) => x.id !== id);
-  renderAssignments(); toast(t("toastDeleted"));
+  const index = assignments.findIndex((x) => x.id === id);
+  if (index < 0) return;
+  const [removed] = assignments.splice(index, 1);
+  const row = $$("#assignmentList li").findIndex((li) => li.dataset.id === id);
+  reorderAssignments();
+  const boxes = $$("[data-toggle]");
+  toastReturn = boxes[Math.min(row, boxes.length - 1)] || $("#assignmentTitle");
+  toast(t("toastDeleted"), () => {
+    assignments.splice(index, 0, removed);
+    reorderAssignments();
+    $(`[data-toggle="${CSS.escape(removed.id)}"]`).focus();
+  });
+  if (e.detail === 0) $("#toastAction").focus(); // keyboard users land on Undo
+});
+$("#toast").addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  $("#toast").classList.remove("show");
+  if (toastReturn) toastReturn.focus();
 });
 $("#assignmentForm").addEventListener("submit", (e) => {
   e.preventDefault();
+  if (!filled($("#assignmentTitle"))) return;
   assignments.push({
     id: "a" + Date.now(),
     title: $("#assignmentTitle").value.trim(),
@@ -403,7 +513,7 @@ $("#assignmentForm").addEventListener("submit", (e) => {
     done: false,
   });
   e.target.reset();
-  renderAssignments();
+  reorderAssignments();
   toast(t("toastAdded"));
 });
 
@@ -457,6 +567,16 @@ function postText(p) {
   if (isSamplePost(p) && lang === "id" && SAMPLE_POSTS_ID[p.id]) return SAMPLE_POSTS_ID[p.id];
   return { title: p.title, body: p.body };
 }
+// Posts made here are stamped in their id, so the date stays true after "today".
+function postedLabel(p) {
+  const stamp = Number(p.id.slice(1));
+  if (!(stamp > 1e12)) return p.when === "Just now" ? t("justNow") : p.when;
+  const day = isoDay(new Date(stamp));
+  if (day === inDays(0)) return t("today");
+  if (day === inDays(-1)) return t("yesterday");
+  return new Date(stamp).toLocaleDateString(t("locale"), { day: "numeric", month: "short" });
+}
+
 function renderBoard() {
   const q = $("#boardSearch").value.trim().toLowerCase();
   const visible = posts.filter((p) => {
@@ -471,22 +591,34 @@ function renderBoard() {
       <span class="post-cat cat-${p.cat}">${esc(t(CAT_KEY[p.cat]))}</span>
       <h3>${esc(txt.title)}</h3>
       <p>${esc(txt.body)}</p>
-      <div class="post-meta"><span>${esc(isSamplePost(p) ? t("samplePost") : p.name)}</span><span>${esc(isSamplePost(p) ? t("sample") : p.when === "Just now" ? t("justNow") : p.when)}</span></div>
+      <div class="post-meta">${isSamplePost(p) ? `<span class="sample-tag">${esc(t("samplePost"))}</span>` : `<span>${esc(p.name)}</span><span>${esc(postedLabel(p))}</span>`}</div>
     </article>`;
   }).join("");
   $("#boardEmpty").hidden = visible.length > 0;
   store.set("posts", posts);
 }
 
-$$(".filter").forEach((btn) => btn.addEventListener("click", () => {
-  activeFilter = btn.dataset.filter;
-  $$(".filter").forEach((b) => b.classList.toggle("is-active", b === btn));
+function setFilter(filter) {
+  activeFilter = filter;
+  $$(".filters .filter").forEach((b) => {
+    const on = b.dataset.filter === filter;
+    b.classList.toggle("is-active", on);
+    b.setAttribute("aria-pressed", on);
+  });
+  placePill($(".filters"), ".is-active");
   renderBoard();
-}));
+}
+$$(".filters .filter").forEach((btn) => btn.addEventListener("click", () => setFilter(btn.dataset.filter)));
+$("#boardReset").addEventListener("click", () => {
+  $("#boardSearch").value = "";
+  setFilter("all");
+  $('.filters [data-filter="all"]').focus();
+});
 $("#boardSearch").addEventListener("input", renderBoard);
 
 $("#postForm").addEventListener("submit", (e) => {
   e.preventDefault();
+  if (!filled($("#postTitle"), $("#postName"), $("#postBody"))) return;
   posts.unshift({
     id: "p" + Date.now(),
     cat: $("#postCategory").value,
@@ -496,14 +628,18 @@ $("#postForm").addEventListener("submit", (e) => {
     when: "Just now",
   });
   e.target.reset();
-  activeFilter = "all";
-  $$(".filter").forEach((b) => b.classList.toggle("is-active", b.dataset.filter === "all"));
-  renderBoard();
+  $("#boardSearch").value = ""; // a leftover search must not hide the new post
+  setFilter("all");
   toast(t("toastPinned"));
-  $("#boardGrid").scrollIntoView({ behavior: "smooth", block: "start" });
+  $("#boardGrid").scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth", block: "start" });
+  move($("#boardGrid .post"), { opacity: [0, 1], transform: ["translateY(-24px) rotate(-3deg)", "translateY(0px) rotate(0deg)"] }, 0.6);
 });
 
 /* ---------- events ---------- */
+const rsvpLabel = (joined) => joined
+  ? `${esc(t("youreIn"))} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>` : esc(t("imIn"));
+const goingLabel = (ev, joined) => t("going", ev.base + (joined ? 1 : 0));
+
 function renderEvents() {
   $("#eventList").innerHTML = EVENTS.map((ev) => {
     const joined = !!rsvps[ev.id];
@@ -513,21 +649,40 @@ function renderEvents() {
       <h3>${esc(ev.title[lang])}</h3>
       <p>${esc(ev.body[lang])}</p>
       <div class="event-foot">
-        <span class="event-count">${esc(t("going", ev.base + (joined ? 1 : 0)))} <span class="sample-tag">(${esc(t("sample").toLowerCase())})</span></span>
-        <button type="button" class="rsvp" data-rsvp="${ev.id}" aria-pressed="${joined}">
-          ${esc(joined ? t("youreIn") : t("imIn"))}</button>
+        <span class="event-count"><span data-count="${ev.id}">${esc(goingLabel(ev, joined))}</span> <span class="sample-tag">(${esc(t("sample").toLowerCase())})</span></span>
+        <button type="button" class="rsvp" data-rsvp="${ev.id}" aria-pressed="${joined}">${rsvpLabel(joined)}</button>
       </div>
     </article>`;
   }).join("");
   store.set("rsvps", rsvps);
 }
 $("#eventList").addEventListener("click", (e) => {
-  const id = e.target.dataset.rsvp;
-  if (!id) return;
-  rsvps[id] = !rsvps[id];
-  renderEvents();
-  toast(rsvps[id] ? t("toastIn") : t("toastOut"));
+  const btn = e.target.closest("[data-rsvp]");
+  if (!btn) return;
+  const id = btn.dataset.rsvp;
+  const joined = rsvps[id] = !rsvps[id];
+  btn.setAttribute("aria-pressed", joined);
+  btn.innerHTML = rsvpLabel(joined);
+  $(`[data-count="${id}"]`).textContent = goingLabel(EVENTS.find((ev) => ev.id === id), joined);
+  store.set("rsvps", rsvps);
+  if (joined) move(btn, { transform: ["scale(0.92)", "scale(1)"] });
+  toast(joined ? t("toastIn") : t("toastOut"));
 });
+
+/* ---------- current section in the nav ---------- */
+function markSection() {
+  let current = "";
+  ["today", "board", "events", "about"].forEach((id) => {
+    if ($("#" + id).getBoundingClientRect().top <= window.innerHeight * 0.4) current = id;
+  });
+  if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) current = "about";
+  $$(".topnav a, .tabbar a").forEach((link) => {
+    if (link.hash === "#" + current) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  });
+  placePill($(".tabbar"), "[aria-current]");
+}
+window.addEventListener("scroll", markSection, { passive: true });
 
 /* ---------- init ---------- */
 function renderAll() {
@@ -539,7 +694,17 @@ function renderAll() {
 $("#assignmentDue").min = inDays(0);
 applyTheme(document.documentElement.dataset.theme || "light");
 applyLang(lang);
-setInterval(() => { renderSchedule(); renderDeadlineAlerts(); }, 60000);
+markSection();
+window.addEventListener("resize", placePills);
+if (document.fonts) document.fonts.ready.then(placePills);
+let shownDay = inDays(0);
+setInterval(() => {
+  renderSchedule();
+  if (shownDay !== inDays(0)) { // tab left open past midnight
+    shownDay = $("#assignmentDue").min = inDays(0);
+    renderAssignments();
+  } else renderDeadlineAlerts();
+}, 60000);
 
 /* PWA: register the offline shell (https or localhost only). */
 if ("serviceWorker" in navigator) {
