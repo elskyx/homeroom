@@ -3,143 +3,204 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Homeroom — school life, sorted in one place</title>
+<title>Homeroom, school life, sorted in one place</title>
 <meta name="description" content="Homeroom is a student-built hub for class schedules, assignments, lost & found, clubs and peer help. Built for Cosmo Hacks 2026, High School division.">
-<meta property="og:title" content="Homeroom — school life, sorted in one place">
-<meta property="og:description" content="Schedules, assignments, lost & found, clubs and peer help for students and their community.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="Homeroom, school life, sorted in one place">
+<meta property="og:description" content="Schedule, assignments and the notice board. Clear in five seconds.">
 <meta property="og:type" content="website">
-<meta name="theme-color" id="themeColor" content="#f7f1e3">
+<meta property="og:url" content="https://elskyx.github.io/homeroom/">
+<meta property="og:image" content="https://elskyx.github.io/homeroom/icons/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" id="themeColor" content="#f6f1e6">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
-/* Set theme + language before first paint to avoid a flash. */
+/* Theme + language before first paint; boot screen only for JS users, and never twice. */
 (function () {
+  var root = document.documentElement;
   try {
     var q = new URLSearchParams(location.search);
     var theme = q.get("theme") || localStorage.getItem("homeroom:theme");
     if (!theme) theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-    document.documentElement.dataset.theme = theme === "dark" ? "dark" : "light";
+    root.dataset.theme = theme === "dark" ? "dark" : "light";
     var lang = q.get("lang") || localStorage.getItem("homeroom:lang");
-    document.documentElement.lang = lang === "id" ? "id" : "en";
+    root.lang = lang === "id" ? "id" : "en";
+    var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reduce && !sessionStorage.getItem("homeroom:booted")) root.classList.add("booting");
   } catch (e) {}
+  /* If app.js never runs, never leave the boot screen blocking the page. */
+  setTimeout(function () { root.classList.remove("booting"); }, 4000);
 })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,900&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=4">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
-<a class="skip" href="#app" data-i18n="skip">Skip to the app</a>
+
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-logo" viewBox="0 0 24 24"><rect x="2.6" y="2.6" width="18.8" height="18.8" rx="5.6"/><path d="M8.6 7.7v8.6M15.4 7.7v8.6M8.6 12h6.8"/><circle cx="16.95" cy="7.35" r="1.5" fill="var(--accent)" stroke="none"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.2" y="5" width="17.6" height="16" rx="3"/><path d="M3.2 10h17.6M8 3.2v3.6M16 3.2v3.6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.8"/><path d="M12 7.4V12l3.2 2"/></symbol>
+  <symbol id="i-clipboard" viewBox="0 0 24 24"><path d="M9 4.4H7.4A2.4 2.4 0 0 0 5 6.8v12.4a2.4 2.4 0 0 0 2.4 2.4h9.2a2.4 2.4 0 0 0 2.4-2.4V6.8a2.4 2.4 0 0 0-2.4-2.4H15"/><rect x="9" y="2.4" width="6" height="4" rx="1.4"/><path d="M8.8 12.2h6.4M8.8 16h4"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M9.4 3.2h5.2l-.9 6.1 3.1 3.1v1.9H7.2v-1.9l3.1-3.1z"/><path d="M12 14.3v6.5"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9.2" cy="8.4" r="3.4"/><path d="M2.8 20.2c.5-3.9 2.9-5.9 6.4-5.9s5.9 2 6.4 5.9"/><path d="M16.2 5.4a3.4 3.4 0 0 1 0 6.1M17.9 14.7c2 .8 3.1 2.6 3.4 5.5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.8"/><path d="M12 11v5.6M12 7.9v.1"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.6 14.4A8.2 8.2 0 1 1 9.6 4.4a6.7 6.7 0 0 0 10 10z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.6"/><path d="M15.6 15.6 20.4 20.4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.6 9.6 17.2 19 6.8"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.8 6.8h14.4M9.6 6.8V4.6h4.8v2.2M6.8 6.8l.9 12.4a1.9 1.9 0 0 0 1.9 1.7h4.8a1.9 1.9 0 0 0 1.9-1.7l.9-12.4"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3.6v11.2M7.6 10.6 12 15l4.4-4.4M4.4 19.8h15.2"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15.2V4M7.6 8.4 12 4l4.4 4.4M4.4 19.8h15.2"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.6 21 20H3z" stroke-linejoin="round"/><path d="M12 9.4v4.6M12 17.2v.1"/></symbol>
+  <symbol id="i-wifi-off" viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M8.6 14.6a4.8 4.8 0 0 1 6.8 0M5.4 11.2a9.4 9.4 0 0 1 3-1.9M18.6 11.2a9.4 9.4 0 0 0-4.8-2.2M2.4 7.6A13.6 13.6 0 0 1 8 4.9M21.6 7.6a13.6 13.6 0 0 0-5.2-2.6"/><path d="M12 18.6v.1"/></symbol>
+</svg>
+
+<a class="skip" href="#today" data-i18n="skip">Skip to today</a>
+
+<div class="boot" id="boot" role="status" aria-live="polite">
+  <div class="boot-card">
+    <svg class="boot-mark" aria-hidden="true"><use href="#i-logo"/></svg>
+    <p class="boot-label" data-i18n="bootLoading">Loading Homeroom…</p>
+    <div class="boot-track"><span class="boot-bar" id="bootBar"></span></div>
+    <p class="boot-pct" id="bootPct">0%</p>
+  </div>
+</div>
 
 <header class="topbar">
-  <a class="brand" href="#top" aria-label="Homeroom home">
-    <span class="brand-mark" aria-hidden="true">H</span>
-    <span>Homeroom</span>
+  <a class="brand" href="#top" aria-label="Homeroom">
+    <svg class="brand-icon" aria-hidden="true"><use href="#i-logo"/></svg>
+    <span class="brand-name">Homeroom</span>
   </a>
-  <nav class="topnav" aria-label="Main">
+
+  <p class="topbar-date">
+    <svg aria-hidden="true"><use href="#i-calendar"/></svg>
+    <time id="todayDate">,</time>
+  </p>
+
+  <nav class="topnav" aria-label="Sections">
     <a href="#today" data-i18n="navToday">Today</a>
     <a href="#board" data-i18n="navBoard">Board</a>
     <a href="#events" data-i18n="navEvents">Events</a>
     <a href="#about" data-i18n="navAbout">About</a>
   </nav>
+
   <div class="topbar-tools">
     <div class="lang-switch" role="group" aria-label="Language / Bahasa" id="langSwitch" data-active="en">
       <span class="lang-thumb" aria-hidden="true"></span>
-      <button type="button" data-lang="en" aria-pressed="true">EN</button>
-      <button type="button" data-lang="id" aria-pressed="false">ID</button>
+      <button type="button" data-lang="en" aria-label="English (EN)" aria-pressed="true">EN</button>
+      <button type="button" data-lang="id" aria-label="Bahasa Indonesia (ID)" aria-pressed="false">ID</button>
     </div>
-    <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false" aria-label="Switch to dark mode">
-      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5 5l1.8 1.8M17.2 17.2 19 19M19 5l-1.8 1.8M6.8 17.2 5 19"/></svg>
-      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg>
+    <button type="button" class="icon-btn theme-toggle" id="themeToggle" aria-label="Switch to dark mode">
+      <svg class="icon-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+      <svg class="icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
     </button>
-    <a class="btn btn-small topbar-cta" href="#postForm" data-i18n="postToBoard">Post to the board</a>
   </div>
 </header>
 
+<p class="storage-warn" id="storageWarn" role="alert" hidden>
+  <svg aria-hidden="true"><use href="#i-wifi-off"/></svg>
+  <span data-i18n="storageWarn">Your browser is not saving changes. Open Homeroom in a normal tab, or export your data before closing.</span>
+</p>
+
 <main id="top">
-  <!-- HERO -->
-  <section class="hero">
-    <div class="wrap hero-grid">
-      <div class="hero-copy">
-        <h1 data-i18n-html="heroTitle">School life,<br>sorted in one<br><em>homeroom.</em></h1>
-        <p class="lede" data-i18n="lede">Assignments live in one chat, club news in another, and the lost umbrella in nobody's memory. Homeroom puts the schedule, the homework, the notice board and peer help on a single page your whole class can actually check.</p>
-        <div class="hero-actions">
-          <a class="btn" href="#today"><span data-i18n="seeToday">See today at a glance</span></a>
-          <a class="btn btn-ghost" href="#board"><span data-i18n="browseBoard">Browse the board</span></a>
-        </div>
-        <p class="hero-note" data-i18n="heroNote">No account. Works offline. Everything you add stays in your browser.</p>
-      </div>
 
-      <div class="hero-panel" aria-label="Preview of today in Homeroom">
-        <div class="panel-head">
-          <span class="panel-title" id="panelTitle">Today</span>
-          <span class="panel-date" id="heroDate">—</span>
-        </div>
-        <ol class="mini-schedule" id="heroSchedule"></ol>
-        <div class="panel-foot">
-          <div>
-            <strong id="heroProgressText">0 of 0 assignments done</strong>
-            <div class="progress" role="progressbar" aria-label="Assignments completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="heroProgressBar">
-              <span id="heroProgressFill"></span>
-            </div>
-          </div>
-          <span class="sticker" aria-hidden="true" data-i18n-html="sticker">you've<br>got this</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- TODAY / APP -->
-  <section class="section" id="today">
+  <!-- TODAY -->
+  <section class="section section-today" id="today" tabindex="-1">
     <div class="wrap">
-      <div class="section-head">
-        <h2 data-i18n="todayTitle">Today, without the group-chat archaeology</h2>
-        <p data-i18n="todaySub">Your lessons in order, and every assignment with its deadline. Tick things off as you finish them — Homeroom remembers, even after you close the tab.</p>
+      <div class="today-head">
+        <div class="today-heading">
+          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><time id="todayLong">,</time></p>
+          <h1 class="page-title" data-i18n="todayTitle">Today</h1>
+        </div>
+        <p class="page-sub" data-i18n="todaySub">Lessons in order, every deadline in one place. The whole check takes five seconds.</p>
       </div>
 
-      <div class="deadline-alerts" id="deadlineAlerts" role="alert" hidden></div>
+      <div class="deadline-alerts" id="deadlineAlerts" aria-live="polite" hidden></div>
 
-      <div class="today-grid" id="app">
-        <article class="card schedule-card">
-          <div class="card-head">
-            <h3 data-i18n="scheduleTitle">Class schedule</h3>
-            <span class="chip chip-soft" id="nowChip">Sample timetable</span>
-          </div>
-          <ol class="schedule" id="scheduleList"></ol>
-          <p class="card-note" data-i18n="scheduleNote">Sample timetable shown. A real class would load its own from one shared link.</p>
+      <div class="glance">
+        <article class="glance-card glance-now" id="glanceNow"></article>
+        <article class="glance-card glance-due" id="glanceDue"></article>
+      </div>
+
+      <div class="today-grid">
+        <article class="panel" aria-labelledby="scheduleTitle">
+          <header class="panel-head">
+            <h2 class="panel-title" id="scheduleTitle" data-i18n="scheduleTitle">Class schedule</h2>
+            <span class="chip chip-soft" id="nowChip" data-i18n="sampleChip">Sample</span>
+          </header>
+          <ol class="timeline" id="scheduleList"></ol>
+          <p class="panel-note" data-i18n="scheduleNote">Sample timetable for this demo. A real class would fill in its own times.</p>
         </article>
 
-        <article class="card assignments-card">
-          <div class="card-head">
-            <h3 data-i18n="assignmentsTitle">Assignments</h3>
-            <span class="chip" id="dueChip">—</span>
+        <article class="panel panel-tasks" aria-labelledby="tasksTitle">
+          <header class="panel-head">
+            <h2 class="panel-title" id="tasksTitle" data-i18n="assignmentsTitle">Assignments</h2>
+            <span class="chip" id="dueChip">,</span>
+          </header>
+
+          <div class="task-progress">
+            <p class="task-progress-line">
+              <span class="task-progress-value" id="progressText">0/0</span>
+              <span class="task-progress-sub" id="progressSub" data-i18n="glanceProgressSub">Nothing open yet</span>
+            </p>
+            <div class="bar" role="progressbar" aria-labelledby="progressText" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
+              <span id="progressFill"></span>
+            </div>
           </div>
-          <ul class="assignments" id="assignmentList"></ul>
-          <p class="empty" id="assignmentsEmpty" hidden data-i18n="assignmentsEmpty">Nothing here. Add your first assignment below.</p>
-          <form class="add-form" id="assignmentForm">
-            <label class="sr-only" for="assignmentTitle" data-i18n="assignmentTitleLabel">Assignment title</label>
-            <input id="assignmentTitle" type="text" placeholder="e.g. Maths worksheet 4.2" maxlength="80" required>
-            <label class="field"><span data-i18n="subjectLabel">Subject</span>
+
+          <ul class="task-list" id="assignmentList"></ul>
+
+          <div class="empty" id="assignmentsEmpty" hidden>
+            <svg class="empty-icon" aria-hidden="true"><use href="#i-clipboard"/></svg>
+            <p class="empty-title" data-i18n="assignmentsEmpty">No assignments yet</p>
+            <p class="empty-hint" data-i18n="assignmentsEmptyHint">Add the first one below. Ten seconds now saves a hunt through the group chat tonight.</p>
+          </div>
+
+          <form class="task-form" id="assignmentForm">
+            <label class="field field-wide">
+              <span class="field-label" data-i18n="assignmentTitleLabel">Assignment</span>
+              <input id="assignmentTitle" type="text" placeholder="e.g. Maths worksheet 4.2" maxlength="80" required>
+            </label>
+            <label class="field">
+              <span class="field-label" data-i18n="subjectLabel">Subject</span>
               <select id="assignmentSubject">
                 <option value="Maths">Maths</option><option value="English">English</option><option value="Science">Science</option>
                 <option value="History">History</option><option value="Computing">Computing</option><option value="Art">Art</option><option value="Other">Other</option>
               </select>
             </label>
-            <label class="field"><span data-i18n="dueDateLabel">Due date</span>
+            <label class="field">
+              <span class="field-label" data-i18n="dueDateLabel">Due date</span>
               <input id="assignmentDue" type="date" required>
             </label>
-            <button class="btn btn-small" type="submit"><span data-i18n="addAssignment">Add assignment</span></button>
+            <button class="btn btn-primary task-submit" type="submit">
+              <svg aria-hidden="true"><use href="#i-plus"/></svg>
+              <span data-i18n="addAssignment">Add assignment</span>
+            </button>
           </form>
+
           <div class="data-tools">
             <span class="data-tools-label" data-i18n="yourData">Your data</span>
-            <button type="button" class="tool-btn" id="exportBtn" data-i18n="exportJson">Export JSON</button>
-            <label class="tool-btn" for="importFile" data-i18n="importJson">Import JSON</label>
-            <input type="file" id="importFile" accept="application/json,.json" class="sr-only">
+            <button type="button" class="btn btn-secondary btn-sm" id="exportBtn">
+              <svg aria-hidden="true"><use href="#i-download"/></svg>
+              <span data-i18n="exportJson">Export</span>
+            </button>
+            <label class="btn btn-secondary btn-sm" for="importFile">
+              <svg aria-hidden="true"><use href="#i-upload"/></svg>
+              <span data-i18n="importJson">Import</span>
+              <input type="file" id="importFile" accept="application/json,.json" class="sr-only">
+            </label>
           </div>
         </article>
       </div>
@@ -150,51 +211,67 @@
   <section class="section section-board" id="board">
     <div class="wrap">
       <div class="section-head">
-        <h2 data-i18n="boardTitle">The notice board, minus the lost sticky notes</h2>
-        <p data-i18n="boardSub">Lost something? Running a club? Stuck on quadratic equations at 9pm? Post it where classmates will actually see it.</p>
+        <h2 data-i18n="boardTitle">Notice board</h2>
+        <p data-i18n="boardSub">Lost property, club news and homework help. Search it before you ask.</p>
       </div>
 
-      <div class="board-tools">
-        <div class="filters" role="group" aria-label="Filter board posts">
-          <button type="button" class="filter is-active" data-filter="all" aria-pressed="true" data-i18n="filterAll">Everything</button>
-          <button type="button" class="filter" data-filter="lost" aria-pressed="false" data-i18n="catLost">Lost &amp; found</button>
-          <button type="button" class="filter" data-filter="club" aria-pressed="false" data-i18n="catClub">Clubs</button>
-          <button type="button" class="filter" data-filter="help" aria-pressed="false" data-i18n="catHelp">Peer help</button>
+      <div class="board-bar">
+        <div class="tabs" role="group" aria-label="Filter posts" id="boardFilters">
+          <span class="tab-indicator" aria-hidden="true"></span>
+          <button type="button" class="tab is-active" data-filter="all" aria-pressed="true" data-i18n="filterAll">Everything</button>
+          <button type="button" class="tab" data-filter="lost" aria-pressed="false" data-i18n="catLost">Lost &amp; found</button>
+          <button type="button" class="tab" data-filter="club" aria-pressed="false" data-i18n="catClub">Clubs</button>
+          <button type="button" class="tab" data-filter="help" aria-pressed="false" data-i18n="catHelp">Peer help</button>
         </div>
+
         <label class="search">
+          <svg aria-hidden="true"><use href="#i-search"/></svg>
           <span class="sr-only" data-i18n="searchBoard">Search the board</span>
           <input type="search" id="boardSearch" placeholder="Search the board…">
         </label>
       </div>
 
+      <p class="sr-only" id="boardStatus" role="status" aria-live="polite"></p>
       <div class="board-grid" id="boardGrid"></div>
-      <div class="empty" id="boardEmpty" hidden>
-        <p data-i18n="boardEmpty">No posts match that. Try a different filter or search.</p>
-        <button type="button" class="filter" id="boardReset" data-i18n="showAll">Show all posts</button>
+
+      <div class="empty empty-board" id="boardEmpty" hidden>
+        <svg class="empty-icon" aria-hidden="true"><use href="#i-search"/></svg>
+        <p class="empty-title" data-i18n="boardEmpty">No posts match that</p>
+        <p class="empty-hint" data-i18n="boardEmptyHint">Try another category, a shorter word, or clear the search.</p>
+        <button type="button" class="btn btn-secondary btn-sm" id="boardReset" data-i18n="showAll">Show all posts</button>
       </div>
 
       <form class="post-form" id="postForm">
-        <h3 data-i18n="postToBoard">Post to the board</h3>
+        <h3 data-i18n="postFormTitle">Post to the board</h3>
         <div class="post-fields">
-          <label><span data-i18n="categoryLabel">Category</span>
+          <label class="field">
+            <span class="field-label" data-i18n="categoryLabel">Category</span>
             <select id="postCategory">
               <option value="lost">Lost &amp; found</option>
               <option value="club">Clubs</option>
               <option value="help">Peer help</option>
             </select>
           </label>
-          <label><span data-i18n="headlineLabel">Headline</span>
-            <input id="postTitle" type="text" maxlength="70" placeholder="e.g. Found: blue water bottle, gym bench" required>
-          </label>
-          <label><span data-i18n="firstNameLabel">Your first name</span>
+          <label class="field">
+            <span class="field-label" data-i18n="firstNameLabel">Your first name</span>
             <input id="postName" type="text" maxlength="30" placeholder="e.g. Rizky" required>
           </label>
-          <label class="post-body"><span data-i18n="detailsLabel">Details</span>
-            <textarea id="postBody" rows="2" maxlength="240" placeholder="Where, when, and how to reach you. No phone numbers — use your school email or meet in person." required></textarea>
+          <label class="field field-wide">
+            <span class="field-label" data-i18n="headlineLabel">Headline</span>
+            <input id="postTitle" type="text" maxlength="70" placeholder="e.g. Found: blue water bottle, gym bench" required>
+          </label>
+          <label class="field field-wide">
+            <span class="field-label" data-i18n="detailsLabel">Details</span>
+            <textarea id="postBody" rows="3" maxlength="240" placeholder="Where, when, and how to reach you. No phone numbers: use your school email or meet in person." required></textarea>
           </label>
         </div>
-        <button class="btn" type="submit"><span data-i18n="pinIt">Pin it to the board</span></button>
-        <p class="card-note" data-i18n="postNote">Posts are saved in this browser only in this demo. Sample posts are labelled.</p>
+        <div class="post-actions">
+          <button class="btn btn-primary" type="submit">
+            <svg aria-hidden="true"><use href="#i-pin"/></svg>
+            <span data-i18n="pinIt">Pin it to the board</span>
+          </button>
+          <p class="panel-note" data-i18n="postNote">Posts stay in this browser only in this demo. Sample posts are labelled.</p>
+        </div>
       </form>
     </div>
   </section>
@@ -204,9 +281,14 @@
     <div class="wrap">
       <div class="section-head">
         <h2 data-i18n="eventsTitle">What's on this week</h2>
-        <p data-i18n="eventsSub">Club sessions, community clean-ups and study groups. Tap “I'm in” so organisers know how many chairs to set out.</p>
+        <p data-i18n="eventsSub">Club sessions, clean-ups and study groups. Tap “I'm in” so organisers know how many chairs to set out.</p>
       </div>
       <div class="events" id="eventList"></div>
+      <div class="empty" id="eventsEmpty" hidden>
+        <svg class="empty-icon" aria-hidden="true"><use href="#i-users"/></svg>
+        <p class="empty-title" data-i18n="eventsEmpty">Nothing on this week</p>
+        <p class="empty-hint" data-i18n="eventsEmptyHint">When a club posts a session it will show up here.</p>
+      </div>
     </div>
   </section>
 
@@ -216,47 +298,62 @@
       <div>
         <h2 data-i18n="aboutTitle">Why I built this</h2>
         <p data-i18n="aboutP1">I'm a grade 11 student in Bintan, Indonesia. In my class, homework deadlines travel through three chat groups, club announcements get buried under stickers, and lost property is announced by shouting down the corridor.</p>
-        <p data-i18n="aboutP2">Homeroom is my answer: one calm page that a whole class — and the community around the school — can open in five seconds. It runs entirely in the browser, works on a cheap phone, and needs no account, because the students who need it most are the ones with the least data to spare.</p>
+        <p data-i18n="aboutP2">Homeroom is my answer: one calm page that opens in five seconds, runs in the browser, works on a cheap phone, and needs no account.</p>
+        <p class="about-bound" data-i18n="aboutBound">What is demo-only: the timetable and events are sample data, and everything you add is saved in this browser on this device. Export JSON to move it.</p>
       </div>
-      <ul class="principles">
-        <li data-i18n-html="principle1"><strong>Five-second check.</strong> Today first, everything else one scroll away.</li>
-        <li data-i18n-html="principle2"><strong>No account, no tracking.</strong> Your lists live on your device, not on a server.</li>
-        <li data-i18n-html="principle3"><strong>Community, not just class.</strong> Clubs, clean-ups and peer help sit beside homework.</li>
-        <li data-i18n-html="principle4"><strong>Honest sample data.</strong> Demo posts are labelled “Sample” — nothing here pretends to be real.</li>
-      </ul>
+      <div class="about-side">
+        <h3 data-i18n="helpTitle">How it works</h3>
+        <ol class="help-list">
+          <li data-i18n="help1">Today shows the current lesson and the closest deadline. That is the whole five-second check.</li>
+          <li data-i18n="help2">Assignments, posts and RSVPs are saved on this device. Export them to move to another phone.</li>
+          <li data-i18n="help3">Install it from your browser menu to keep it on the home screen and open it offline.</li>
+        </ol>
+        <ul class="principles">
+          <li data-i18n="principle1">No account, no tracking. Your lists stay on your device.</li>
+          <li data-i18n="principle2">Community, not just class: clubs, clean-ups and peer help sit beside homework.</li>
+          <li data-i18n="principle3">Honest sample data: demo posts are labelled, nothing pretends to be real.</li>
+        </ul>
+      </div>
     </div>
   </section>
 </main>
 
 <footer class="footer">
   <div class="wrap footer-grid">
-    <div>
-      <p class="footer-brand">Homeroom</p>
-      <p data-i18n-html="footerBuilt">Built solo for Cosmo Hacks 2026 — High School division.<br>Theme: Tech for Student &amp; Community Life.</p>
+    <div class="footer-brand">
+      <svg aria-hidden="true"><use href="#i-logo"/></svg>
+      <span>Homeroom</span>
+      <p class="footer-tag" data-i18n="footerTag">School life, sorted in one place.</p>
     </div>
-    <div>
-      <p><strong data-i18n="disclosureTitle">Disclosure</strong></p>
+    <div class="footer-col">
+      <p class="footer-title" data-i18n="disclosureTitle">Disclosure</p>
       <p data-i18n="disclosureBody">AI tools assisted with writing and reviewing code for this project, as permitted by the Cosmo Hacks rules. The idea, design decisions and final build are the author's.</p>
+      <p class="footer-note" data-i18n="sampleNote">All sample posts, events and headcounts are labelled “Sample”.</p>
     </div>
-    <div>
-      <p><strong data-i18n="sourceTitle">Source</strong></p>
-      <p><a href="https://github.com/elskyx" rel="noopener">github.com/elskyx</a><br><span data-i18n="sourceBody">Plain HTML, CSS and JavaScript. No build step.</span></p>
+    <div class="footer-col">
+      <p class="footer-title" data-i18n="authorTitle">Author</p>
+      <p data-i18n="authorLine">Rizky Dwi Putra Piliang, grade 11, SMKN 1 Bintan Utara, Indonesia.</p>
+      <p><a href="https://github.com/elskyx" rel="noopener">github.com/elskyx</a></p>
+      <p class="footer-note" data-i18n="footerBuilt">Built solo for Cosmo Hacks 2026, High School division.</p>
     </div>
   </div>
 </footer>
 
-<nav class="tabbar" aria-label="Sections">
-  <a href="#today"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span data-i18n="navToday">Today</span></a>
-  <a href="#board"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3zM12 14v7"/></svg><span data-i18n="navBoard">Board</span></a>
-  <a href="#events"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.5c2 .8 3.2 2.700 3.500 5.500"/></svg><span data-i18n="navEvents">Events</span></a>
-  <a href="#about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg><span data-i18n="navAbout">About</span></a>
+<nav class="tabbar" aria-label="Sections" id="tabbar">
+  <span class="tab-indicator" aria-hidden="true"></span>
+  <a href="#today"><svg aria-hidden="true"><use href="#i-calendar"/></svg><span data-i18n="navToday">Today</span></a>
+  <a href="#board"><svg aria-hidden="true"><use href="#i-pin"/></svg><span data-i18n="navBoard">Board</span></a>
+  <a href="#events"><svg aria-hidden="true"><use href="#i-users"/></svg><span data-i18n="navEvents">Events</span></a>
+  <a href="#about"><svg aria-hidden="true"><use href="#i-info"/></svg><span data-i18n="navAbout">About</span></a>
 </nav>
 
-<div class="toast" id="toast">
-  <span id="toastMsg" role="status" aria-live="polite"></span>
-  <button type="button" id="toastAction" data-i18n="undo" hidden>Undo</button>
+<p class="sr-only" id="srStatus" role="status" aria-live="polite"></p>
+
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true">
+  <span id="toastMsg"></span>
+  <button type="button" class="toast-btn" id="toastAction" hidden data-i18n="undo">Undo</button>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/framer-motion@15.0.3/dist/dom-mini.js" integrity="sha384-QYORScMaa5B8cp75rpfROWGf8FsKiT9blvguLYw8ql65OYPIsMOBPiGngGij/7ma" crossorigin="anonymous" async></script>
-<script src="app.js?v=4" defer></script>
+
+<script src="app.js?v=6" defer></script>
 </body>
 </html>

@@ -1,12 +1,13 @@
 "use strict";
 /* Homeroom service worker — cache-first app shell so the page opens offline
    after the first visit. Bump CACHE when shipping changed files. */
-const CACHE = "homeroom-v4";
+const CACHE = "homeroom-v6";
 const SHELL = [
   ".",
   "index.html",
-  "style.css?v=4",
-  "app.js?v=4",
+  "icons/favicon.svg",
+  "style.css?v=6",
+  "app.js?v=6",
   "manifest.webmanifest",
   "icons/icon-192.png",
   "icons/icon-512.png",
