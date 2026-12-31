@@ -51,3 +51,8 @@ Plain HTML, CSS, and JavaScript, plus a web app manifest and a service worker fo
 ## Disclosure
 
 AI tools assisted with writing and reviewing code for this project, as permitted by the hackathon rules.
+
+## Forking & Use Permission
+
+Forking, copying, redistributing, or reusing this project requires prior written permission from Rizky Dwi Putra Piliang (elskyx / Zennn Dev). Contact: Telegram @elskyyyx or Instagram @zennndev.id.
+
